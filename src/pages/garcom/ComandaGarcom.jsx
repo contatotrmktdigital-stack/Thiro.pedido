@@ -105,9 +105,15 @@ export default function ComandaGarcom() {
       setComanda(comandaResult.data);
       setTaxaServico(comandaResult.data.taxa_servico);
       setItens(itensResult.data || []);
-      setCategorias(categoriasResult.data || []);
+      // só mostra categorias que têm produto ativo (categoria vazia some da tela do garçom)
+      const categoriasComProduto = (categoriasResult.data || []).filter((c) =>
+        (produtosResult.data || []).some((p) => p.categoria_id === c.id)
+      );
+      setCategorias(categoriasComProduto);
       setProdutos(produtosResult.data || []);
-      setCategoriaSelecionada((atual) => atual ?? categoriasResult.data?.[0]?.id ?? null);
+      setCategoriaSelecionada((atual) =>
+        categoriasComProduto.some((c) => c.id === atual) ? atual : (categoriasComProduto[0]?.id ?? null)
+      );
     }
     setLoading(false);
   };

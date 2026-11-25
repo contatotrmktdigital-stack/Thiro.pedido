@@ -1235,6 +1235,21 @@ de terceiros) também poderão usar, cada um com dados 100% isolados dos demais.
       Não testado com impressora real (sem hardware aqui) — conferir papel, margens e acentos no teste do dono.
       **Rodar a 042 antes de usar.**
 
+- [x] **Novo cardápio do Dil's Burguer (24/11).** SQL `043_cardapio_dils_burguer_novo.sql` — 9 categorias / 69
+      produtos, **sem apagar nada** (regra inviolável): produtos de mesmo nome são atualizados (mantêm o `id`,
+      logo receitas de estoque e histórico seguem ligados); os que mudaram de nome são **renomeados** (DB Burger
+      25 → "DB Burger Pro", DB Salada 29 → "Pro", DB Chicken 34 → "Pro" (o dono trocou "2.0" por "Pro" em
+      25/11; o script aceita também o nome "2.0" de uma execução anterior), Fritas/Mousse/Sucos/Refri 2 L ganham
+      gramas/ml no nome, doses perdem "(dose)"); os novos são criados (setor Bar para Bebidas e Drinks & Doses;
+      subgrupos de Drinks vão na descrição: "Sem álcool", "Aditivado (com álcool)", "Dose"); o que saiu da lista
+      (DB Burguinho, DB Saladinha, DB Mini Chicken — categoria "Kids / Mini") fica **escondido** (`ativo=false`),
+      não excluído. Cria cópia `bkp_cardapio_produtos_20261124`/`bkp_cardapio_categorias_20261124` (RLS ligado,
+      só na 1ª execução). A ordem da lista vira a ordem na tela via `created_at`. Re-executável. Testado num
+      Postgres em memória rodando antes o 032: 0 divergências contra a lista do dono, ids preservados, outro
+      restaurante intacto. Garçom (`ComandaGarcom.jsx`): **categoria sem produto ativo não aparece** e a categoria
+      selecionada é sempre uma válida. Observação: "Refil de Refrigerante (17,99)" ficou em Hambúrgueres, como na
+      lista do dono.
+
 ## Como trabalhar neste projeto
 
 - O usuário (Thiago) não é técnico — explique passos em português simples, sem jargão
