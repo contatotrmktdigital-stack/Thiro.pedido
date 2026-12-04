@@ -3,6 +3,9 @@ import { Link } from "react-router-dom";
 import { supabase } from "../../lib/supabaseClient";
 import AdminPinGate from "./AdminPinGate";
 import { hojeString, diasAtras, inicioDoMes } from "../../lib/dateRanges";
+import { dataHoraNoFuso, diaComercial, janelaDeBusca } from "../../lib/diaComercial";
+import { buscarTudo } from "../../lib/buscarTudo";
+import ComFuncionamento from "../../components/ComFuncionamento";
 import { LABEL_ORIGEM } from "../../lib/origem";
 import { LABEL_SETOR, totaisPorSetor } from "../../lib/setor";
 
@@ -25,7 +28,7 @@ function identificarComanda(c) {
   return c.cliente_nome ? `Delivery · ${c.cliente_nome}` : "Delivery";
 }
 
-function TabelaItens({ itens }) {
+function TabelaItens({ itens, fuso }) {
   return (
           <table className="table-list">
             <thead>
@@ -43,12 +46,7 @@ function TabelaItens({ itens }) {
               {itens.map((item) => (
                 <tr key={item.id} style={item.status === "cancelado" ? { opacity: 0.55 } : undefined}>
                   <td>
-                    {new Date(item.created_at).toLocaleString("pt-BR", {
-                      day: "2-digit",
-                      month: "2-digit",
-                      hour: "2-digit",
-                      minute: "2-digit",
-                    })}
+                    {dataHoraNoFuso(item.created_at, fuso)}
                   </td>
                   <td>{identificarComanda(item.comandas)}</td>
                   <td>{LABEL_ORIGEM[item.origem] || "Atendente"}</td>
@@ -75,9 +73,10 @@ function TabelaItens({ itens }) {
   );
 }
 
-function HistoricoContent() {
-  const [dataInicial, setDataInicial] = useState(hojeString());
-  const [dataFinal, setDataFinal] = useState(hojeString());
+function HistoricoContent({ funcionamento }) {
+  const { config } = funcionamento;
+  const [dataInicial, setDataInicial] = useState(() => hojeString(config));
+  const [dataFinal, setDataFinal] = useState(() => hojeString(config));
   const [itens, setItens] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -88,24 +87,36 @@ function HistoricoContent() {
 
     // Filtra por quando o item foi LANÇADO (não pela comanda estar fechada) — assim mostra o
     // pedido do dia mesmo se a conta ainda não foi paga.
-    const { data, error: fetchError } = await supabase
-      .from("comanda_itens")
-      .select(
-        "id, nome_produto, setor, divisao_de, quantidade, preco_unitario, observacao, status, origem, created_at, comandas(tipo, mesa_numero, cliente_nome, comandas_fisicas(numero))"
-      )
-      .gte("created_at", `${dataInicial}T00:00:00`)
-      .lte("created_at", `${dataFinal}T23:59:59.999`)
-      .order("created_at", { ascending: false });
+    const { de, ate } = janelaDeBusca(dataInicial, dataFinal);
+    const { data, error: fetchError } = await buscarTudo(() =>
+      supabase
+        .from("comanda_itens")
+        .select(
+          "id, nome_produto, setor, divisao_de, quantidade, preco_unitario, observacao, status, origem, created_at, comandas(tipo, mesa_numero, cliente_nome, comandas_fisicas(numero))",
+          { count: "exact" }
+        )
+        .gte("created_at", de)
+        .lt("created_at", ate)
+        .order("created_at", { ascending: false })
+        .order("id")
+    );
 
     if (fetchError) setError(fetchError.message);
-    else setItens(data || []);
+    else {
+      setItens(
+        data.filter((i) => {
+          const dia = diaComercial(i.created_at, config);
+          return dia >= dataInicial && dia <= dataFinal;
+        })
+      );
+    }
     setLoading(false);
   };
 
   useEffect(() => {
     loadHistorico();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [dataInicial, dataFinal]);
+  }, [dataInicial, dataFinal, config]);
 
   const aplicarPreset = (inicio, fim) => {
     setDataInicial(inicio);
@@ -133,16 +144,16 @@ function HistoricoContent() {
       <div className="card">
         <h2>Período</h2>
         <div className="inline-form">
-          <button className="btn-secondary" style={{ width: "auto", padding: "8px 14px" }} onClick={() => aplicarPreset(hojeString(), hojeString())}>
+          <button className="btn-secondary" style={{ width: "auto", padding: "8px 14px" }} onClick={() => aplicarPreset(hojeString(config), hojeString(config))}>
             Hoje
           </button>
-          <button className="btn-secondary" style={{ width: "auto", padding: "8px 14px" }} onClick={() => aplicarPreset(diasAtras(6), hojeString())}>
+          <button className="btn-secondary" style={{ width: "auto", padding: "8px 14px" }} onClick={() => aplicarPreset(diasAtras(6, config), hojeString(config))}>
             Últimos 7 dias
           </button>
-          <button className="btn-secondary" style={{ width: "auto", padding: "8px 14px" }} onClick={() => aplicarPreset(diasAtras(29), hojeString())}>
+          <button className="btn-secondary" style={{ width: "auto", padding: "8px 14px" }} onClick={() => aplicarPreset(diasAtras(29, config), hojeString(config))}>
             Últimos 30 dias
           </button>
-          <button className="btn-secondary" style={{ width: "auto", padding: "8px 14px" }} onClick={() => aplicarPreset(inicioDoMes(), hojeString())}>
+          <button className="btn-secondary" style={{ width: "auto", padding: "8px 14px" }} onClick={() => aplicarPreset(inicioDoMes(config), hojeString(config))}>
             Este mês
           </button>
         </div>
@@ -153,7 +164,7 @@ function HistoricoContent() {
           </div>
           <div className="field">
             <label>Até</label>
-            <input type="date" value={dataFinal} onChange={(e) => setDataFinal(e.target.value)} min={dataInicial} max={hojeString()} />
+            <input type="date" value={dataFinal} onChange={(e) => setDataFinal(e.target.value)} min={dataInicial} max={hojeString(config)} />
           </div>
         </div>
       </div>
@@ -206,7 +217,7 @@ function HistoricoContent() {
                     {tot.quantidade} un · {formatMoeda(tot.valor)}
                   </small>
                 </h3>
-                <TabelaItens itens={grupo} />
+                <TabelaItens itens={grupo} fuso={config.fuso} />
               </div>
             );
           })
@@ -219,7 +230,7 @@ function HistoricoContent() {
 export default function HistoricoPedidosAdmin() {
   return (
     <AdminPinGate>
-      <HistoricoContent />
+      <ComFuncionamento>{(funcionamento) => <HistoricoContent funcionamento={funcionamento} />}</ComFuncionamento>
     </AdminPinGate>
   );
 }

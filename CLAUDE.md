@@ -1250,6 +1250,24 @@ de terceiros) também poderão usar, cada um com dados 100% isolados dos demais.
       selecionada é sempre uma válida. Observação: "Refil de Refrigerante (17,99)" ficou em Hambúrgueres, como na
       lista do dono.
 
+- [x] **Relatórios certos: dia da venda por fuso e horário de funcionamento (04/12).** Causa do erro relatado: as
+      telas filtravam e agrupavam por data em **UTC** (em Cuiabá, o dia "04/12" ia das 20h de 03/12 às 19h59 de
+      04/12). Agora o dia é calculado em `src/lib/diaComercial.js` (fuso do restaurante + horário por dia da
+      semana + folga depois de fechar; sem configuração, usa o fuso do aparelho e vira à meia-noite). Vale para
+      Relatórios (e PDF/CSV, com colunas "Dia da venda" e "Fechada em"), 10% da casa, Histórico de pedidos e
+      Notinhas de hoje (`vendas.js`, `dateRanges.js`). Consultas **paginadas** (`buscarTudo.js`) porque o
+      Supabase corta em 1.000 linhas. Tela nova **Gestão › Horário de funcionamento** (`FuncionamentoAdmin.jsx`).
+      **Comanda fechada em outro dia comercial** pergunta "Em qual dia entra no relatório?" (dia da abertura
+      marcado, hoje ou outro entre eles; `DiaDoRelatorio.jsx`, no garçom e no caixa) e grava
+      `comandas.data_relatorio` ainda com a comanda aberta. SQL `044_funcionamento_relatorios.sql` (aditivo:
+      tabela `funcionamento_config` + coluna); sem ele o app segue funcionando (sem pergunta, dia à meia-noite).
+      Nenhum dado antigo é alterado. Regras são **por restaurante** (o sistema atende vários).
+      **Próximas fases aprovadas em conversa, aguardando início:** 2) visual tecnológico da equipe (estilo D com
+      animações; barra do pedido muda de cor a cada 5 min: azul até 5, amarela 5–10, vermelha 10+; cozinha escura);
+      3) tela do cliente mais elegante (mostrar desenho antes; QR iguais); 4) sistema mais intuitivo e páginas
+      reorganizadas com cara de site profissional (pedido do dono em 04/12); 5) chatbot na Gestão que responde sobre
+      o próprio restaurante (a confirmar: perguntas prontas sem custo ou IA paga).
+
 ## Como trabalhar neste projeto
 
 - O usuário (Thiago) não é técnico — explique passos em português simples, sem jargão

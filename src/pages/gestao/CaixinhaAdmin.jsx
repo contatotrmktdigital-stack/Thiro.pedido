@@ -1,16 +1,18 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { supabase } from "../../lib/supabaseClient";
 import AdminPinGate from "./AdminPinGate";
 import { hojeString, diasAtras, inicioDoMes } from "../../lib/dateRanges";
+import { buscarVendas } from "../../lib/vendas";
+import ComFuncionamento from "../../components/ComFuncionamento";
 
 function formatMoeda(valor) {
   return Number(valor || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 }
 
-function CaixinhaContent() {
-  const [dataInicial, setDataInicial] = useState(hojeString());
-  const [dataFinal, setDataFinal] = useState(hojeString());
+function CaixinhaContent({ funcionamento }) {
+  const { config } = funcionamento;
+  const [dataInicial, setDataInicial] = useState(() => hojeString(config));
+  const [dataFinal, setDataFinal] = useState(() => hojeString(config));
   const [comandas, setComandas] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -19,14 +21,13 @@ function CaixinhaContent() {
     setLoading(true);
     setError("");
 
-    const { data, error: fetchError } = await supabase
-      .from("comandas")
-      .select("id, valor_taxa_servico, fechada_at")
-      .eq("status", "fechada")
-      .eq("fora_dos_relatorios", false)
-      .gt("valor_taxa_servico", 0)
-      .gte("fechada_at", `${dataInicial}T00:00:00`)
-      .lte("fechada_at", `${dataFinal}T23:59:59.999`);
+    const { data, error: fetchError } = await buscarVendas({
+      campos: "id, valor_taxa_servico, fechada_at",
+      dataInicial,
+      dataFinal,
+      config,
+      filtrar: (q) => q.gt("valor_taxa_servico", 0),
+    });
 
     if (fetchError) setError(fetchError.message);
     else setComandas(data || []);
@@ -36,7 +37,7 @@ function CaixinhaContent() {
   useEffect(() => {
     loadCaixinha();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [dataInicial, dataFinal]);
+  }, [dataInicial, dataFinal, config]);
 
   const aplicarPreset = (inicio, fim) => {
     setDataInicial(inicio);
@@ -66,16 +67,16 @@ function CaixinhaContent() {
         </p>
 
         <div className="inline-form">
-          <button className="btn-secondary" style={{ width: "auto", padding: "8px 14px" }} onClick={() => aplicarPreset(hojeString(), hojeString())}>
+          <button className="btn-secondary" style={{ width: "auto", padding: "8px 14px" }} onClick={() => aplicarPreset(hojeString(config), hojeString(config))}>
             Hoje
           </button>
-          <button className="btn-secondary" style={{ width: "auto", padding: "8px 14px" }} onClick={() => aplicarPreset(diasAtras(6), hojeString())}>
+          <button className="btn-secondary" style={{ width: "auto", padding: "8px 14px" }} onClick={() => aplicarPreset(diasAtras(6, config), hojeString(config))}>
             Últimos 7 dias
           </button>
-          <button className="btn-secondary" style={{ width: "auto", padding: "8px 14px" }} onClick={() => aplicarPreset(diasAtras(29), hojeString())}>
+          <button className="btn-secondary" style={{ width: "auto", padding: "8px 14px" }} onClick={() => aplicarPreset(diasAtras(29, config), hojeString(config))}>
             Últimos 30 dias
           </button>
-          <button className="btn-secondary" style={{ width: "auto", padding: "8px 14px" }} onClick={() => aplicarPreset(inicioDoMes(), hojeString())}>
+          <button className="btn-secondary" style={{ width: "auto", padding: "8px 14px" }} onClick={() => aplicarPreset(inicioDoMes(config), hojeString(config))}>
             Este mês
           </button>
         </div>
@@ -86,7 +87,7 @@ function CaixinhaContent() {
           </div>
           <div className="field">
             <label>Até</label>
-            <input type="date" value={dataFinal} onChange={(e) => setDataFinal(e.target.value)} min={dataInicial} max={hojeString()} />
+            <input type="date" value={dataFinal} onChange={(e) => setDataFinal(e.target.value)} min={dataInicial} max={hojeString(config)} />
           </div>
         </div>
       </div>
@@ -116,7 +117,7 @@ function CaixinhaContent() {
 export default function CaixinhaAdmin() {
   return (
     <AdminPinGate>
-      <CaixinhaContent />
+      <ComFuncionamento>{(funcionamento) => <CaixinhaContent funcionamento={funcionamento} />}</ComFuncionamento>
     </AdminPinGate>
   );
 }

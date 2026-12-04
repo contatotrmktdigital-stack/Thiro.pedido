@@ -3,6 +3,8 @@ import { useParams, Link } from "react-router-dom";
 import { supabase } from "../../lib/supabaseClient";
 import { useAuth } from "../../context/AuthContext";
 import ConfirmButton from "../../components/ConfirmButton";
+import DiaDoRelatorio from "../../components/DiaDoRelatorio";
+import { diasParaEscolher, gravarDiaDoRelatorio } from "../../lib/funcionamento";
 import Notinha from "../../components/Notinha";
 import PixQrCode from "../../components/PixQrCode";
 import { emojiDaCategoria } from "../../lib/categoriaEmoji";
@@ -58,6 +60,7 @@ export default function ComandaGarcom() {
   const [itemParaDividir, setItemParaDividir] = useState(null);
   const [divisoes, setDivisoes] = useState([]);
   const [fechando, setFechando] = useState(false);
+  const [escolhaDeDia, setEscolhaDeDia] = useState(null);
   const [confirmandoPagamento, setConfirmandoPagamento] = useState(false);
   const [revisandoFechamento, setRevisandoFechamento] = useState(false);
   const [editandoNome, setEditandoNome] = useState(false);
@@ -80,7 +83,7 @@ export default function ComandaGarcom() {
       supabase
         .from("comandas")
         .select(
-          "id, status, tipo, mesa_numero, cliente_nome, cliente_telefone, endereco_entrega, taxa_entrega, taxa_servico, desconto_pct, valor_desconto, forma_pagamento, valor_total, fechada_at, comandas_fisicas(numero)"
+          "id, status, tipo, mesa_numero, cliente_nome, cliente_telefone, endereco_entrega, taxa_entrega, taxa_servico, desconto_pct, valor_desconto, forma_pagamento, valor_total, fechada_at, created_at, comandas_fisicas(numero)"
         )
         .eq("id", comandaId)
         .single(),
@@ -441,14 +444,40 @@ export default function ComandaGarcom() {
     );
   };
 
-  const handleFecharComanda = async () => {
+  // Comanda aberta em outro dia: antes de fechar, pergunta em qual dia ela entra no relatório.
+  // Devolve true quando pode seguir com o fechamento.
+  const resolverDia = async (diaEscolhido) => {
+    setFechando(true);
+    setError("");
+    try {
+      if (!diaEscolhido) {
+        const dias = await diasParaEscolher(restaurant.id, comanda.created_at);
+        if (!dias) return true;
+        setEscolhaDeDia(dias);
+        setFechando(false);
+        return false;
+      }
+      const falha = await gravarDiaDoRelatorio(comandaId, diaEscolhido);
+      if (!falha) {
+        setEscolhaDeDia(null);
+        return true;
+      }
+      setError(falha);
+    } catch (e) {
+      setError(`Não foi possível conferir o dia da comanda: ${e.message}`);
+    }
+    setEscolhaDeDia(null);
+    setFechando(false);
+    return false;
+  };
+
+  const handleFecharComanda = async (diaEscolhido) => {
     if (dividindo) {
       if (!vp.ok) {
         setError(msgDividido);
         return;
       }
-      setFechando(true);
-      setError("");
+      if (!(await resolverDia(diaEscolhido))) return;
       const { error: rpcError } = await supabase.rpc("fechar_comanda_dividida", {
         p_comanda_id: comandaId,
         p_taxa_servico: taxaServico,
@@ -479,8 +508,7 @@ export default function ComandaGarcom() {
       return;
     }
 
-    setFechando(true);
-    setError("");
+    if (!(await resolverDia(diaEscolhido))) return;
 
     const { data: fechada, error: updateError } = await supabase
       .from("comandas")
@@ -520,6 +548,16 @@ export default function ComandaGarcom() {
       </p>
 
       {error && <div className="error-box">{error}</div>}
+
+      {escolhaDeDia && (
+        <DiaDoRelatorio
+          abertura={escolhaDeDia.abertura}
+          hoje={escolhaDeDia.hoje}
+          ocupado={fechando}
+          onConfirmar={(dia) => handleFecharComanda(dia)}
+          onCancelar={() => setEscolhaDeDia(null)}
+        />
+      )}
 
       <div className="card">
         {comanda.status === "aberta" && (
@@ -1200,7 +1238,7 @@ export default function ComandaGarcom() {
                         <button
                           className="btn-primary btn-accent"
                           disabled={fechando}
-                          onClick={handleFecharComanda}
+                          onClick={() => handleFecharComanda()}
                           style={{ width: "auto", padding: "10px 20px" }}
                         >
                           {fechando ? "Fechando..." : "Confirmar pagamento"}

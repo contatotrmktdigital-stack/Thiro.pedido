@@ -28,6 +28,7 @@ import IdentidadeVisualAdmin from "./pages/gestao/IdentidadeVisualAdmin";
 import CaixinhaAdmin from "./pages/gestao/CaixinhaAdmin";
 import FidelidadeAdmin from "./pages/gestao/FidelidadeAdmin";
 import ImpressaoAdmin from "./pages/gestao/ImpressaoAdmin";
+import FuncionamentoAdmin from "./pages/gestao/FuncionamentoAdmin";
 import ComandasAbertasAdmin from "./pages/gestao/ComandasAbertasAdmin";
 import PagamentoPixAdmin from "./pages/gestao/PagamentoPixAdmin";
 import HistoricoPedidosAdmin from "./pages/gestao/HistoricoPedidosAdmin";
@@ -264,6 +265,15 @@ export default function App() {
                 element={
                   <ProtectedRoute allowedRoles={["gestao"]}>
                     <FidelidadeAdmin />
+                  </ProtectedRoute>
+                }
+              />
+
+              <Route
+                path="/gestao/administracao/funcionamento"
+                element={
+                  <ProtectedRoute allowedRoles={["gestao"]}>
+                    <FuncionamentoAdmin />
                   </ProtectedRoute>
                 }
               />

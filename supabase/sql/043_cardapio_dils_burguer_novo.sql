@@ -62,9 +62,9 @@ begin
 
   insert into novo_cardapio (ordem, cat_ordem, categoria, nome, preco, descricao, setor) values
     -- Hambúrgueres
-    (1, 1, 'Hambúrgueres', 'DB Burger', 11.90, null, 'cozinha'),
+    (1, 1, 'Hambúrgueres', 'DB Burger', 11.99, null, 'cozinha'),
     (2, 1, 'Hambúrgueres', 'DB Burger Pro', 25.00, null, 'cozinha'),
-    (3, 1, 'Hambúrgueres', 'DB Salada', 13.90, null, 'cozinha'),
+    (3, 1, 'Hambúrgueres', 'DB Salada', 13.99, null, 'cozinha'),
     (4, 1, 'Hambúrgueres', 'DB Salada Pro', 29.00, null, 'cozinha'),
     (5, 1, 'Hambúrgueres', 'DB Bacon', 36.00, null, 'cozinha'),
     (6, 1, 'Hambúrgueres', 'DB Onion Rings', 34.00, null, 'cozinha'),

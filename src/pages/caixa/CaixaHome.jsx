@@ -1,6 +1,9 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "../../lib/supabaseClient";
+import { hojeString } from "../../lib/dateRanges";
+import { buscarVendas } from "../../lib/vendas";
+import ComFuncionamento from "../../components/ComFuncionamento";
 
 function labelComanda(comanda) {
   if (comanda.tipo === "mesa") {
@@ -22,13 +25,8 @@ function labelComanda(comanda) {
   };
 }
 
-function inicioDeHoje() {
-  const d = new Date();
-  d.setHours(0, 0, 0, 0);
-  return d.toISOString();
-}
-
-export default function CaixaHome() {
+function CaixaContent({ funcionamento }) {
+  const { config } = funcionamento;
   const navigate = useNavigate();
   const [abertas, setAbertas] = useState([]);
   const [fechadasHoje, setFechadasHoje] = useState([]);
@@ -45,13 +43,12 @@ export default function CaixaHome() {
         .select("id, tipo, mesa_numero, cliente_nome, created_at, comandas_fisicas(numero)")
         .eq("status", "aberta")
         .order("created_at"),
-      supabase
-        .from("comandas")
-        .select("id, tipo, mesa_numero, cliente_nome, valor_total, fechada_at, comandas_fisicas(numero)")
-        .eq("status", "fechada")
-        .eq("fora_dos_relatorios", false)
-        .gte("fechada_at", inicioDeHoje())
-        .order("fechada_at", { ascending: false }),
+      buscarVendas({
+        campos: "id, tipo, mesa_numero, cliente_nome, valor_total, fechada_at, comandas_fisicas(numero)",
+        dataInicial: hojeString(config),
+        dataFinal: hojeString(config),
+        config,
+      }),
     ]);
 
     if (abertasResult.error) setError(abertasResult.error.message);
@@ -65,7 +62,8 @@ export default function CaixaHome() {
 
   useEffect(() => {
     loadComandas();
-  }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [config]);
 
   if (loading) {
     return <p>Carregando comandas...</p>;
@@ -163,4 +161,8 @@ export default function CaixaHome() {
       </div>
     </div>
   );
+}
+
+export default function CaixaHome() {
+  return <ComFuncionamento>{(funcionamento) => <CaixaContent funcionamento={funcionamento} />}</ComFuncionamento>;
 }

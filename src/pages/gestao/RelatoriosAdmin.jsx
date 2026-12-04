@@ -5,7 +5,11 @@ import AdminPinGate from "./AdminPinGate";
 import BarList from "../../components/charts/BarList";
 import VerticalBars from "../../components/charts/VerticalBars";
 import ConfirmButton from "../../components/ConfirmButton";
-import { hojeString, diasAtras, inicioDoMes, toDateInputValue } from "../../lib/dateRanges";
+import { hojeString, diasAtras, inicioDoMes } from "../../lib/dateRanges";
+import { dataHoraNoFuso, diaMes, listaDeDias, partesNoFuso } from "../../lib/diaComercial";
+import { buscarVendas } from "../../lib/vendas";
+import { buscarEmLotes } from "../../lib/buscarTudo";
+import ComFuncionamento from "../../components/ComFuncionamento";
 import { LABEL_SETOR, totaisPorSetor } from "../../lib/setor";
 import { useAuth } from "../../context/AuthContext";
 import { baixarCsv, baixarPdf, montarRelatorio } from "../../lib/relatorioExport";
@@ -20,22 +24,12 @@ function formatMoeda(valor) {
   return Number(valor || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 }
 
-function listaDeDias(inicio, fim) {
-  const dias = [];
-  const cursor = new Date(`${inicio}T00:00:00`);
-  const ultimo = new Date(`${fim}T00:00:00`);
-  while (cursor <= ultimo) {
-    dias.push(toDateInputValue(cursor));
-    cursor.setDate(cursor.getDate() + 1);
-  }
-  return dias;
-}
-
-function RelatoriosContent() {
+function RelatoriosContent({ funcionamento }) {
   const { restaurant } = useAuth();
+  const { config, salvo, disponivel } = funcionamento;
   const [baixando, setBaixando] = useState("");
-  const [dataInicial, setDataInicial] = useState(hojeString());
-  const [dataFinal, setDataFinal] = useState(hojeString());
+  const [dataInicial, setDataInicial] = useState(() => hojeString(config));
+  const [dataFinal, setDataFinal] = useState(() => hojeString(config));
   const [comandas, setComandas] = useState([]);
   const [itens, setItens] = useState([]);
   const [partesPorComanda, setPartesPorComanda] = useState({});
@@ -46,16 +40,13 @@ function RelatoriosContent() {
     setLoading(true);
     setError("");
 
-    const { data: comandasData, error: comandasError } = await supabase
-      .from("comandas")
-      .select(
-        "id, tipo, mesa_numero, cliente_nome, forma_pagamento, valor_total, valor_taxa_servico, valor_desconto, taxa_entrega, valor_recebido, troco, fechada_at, comandas_fisicas(numero)"
-      )
-      .eq("status", "fechada")
-      .eq("fora_dos_relatorios", false)
-      .gte("fechada_at", `${dataInicial}T00:00:00`)
-      .lte("fechada_at", `${dataFinal}T23:59:59.999`)
-      .order("fechada_at", { ascending: false });
+    const { data: comandasData, error: comandasError } = await buscarVendas({
+      campos:
+        "id, tipo, mesa_numero, cliente_nome, forma_pagamento, valor_total, valor_taxa_servico, valor_desconto, taxa_entrega, valor_recebido, troco, fechada_at, comandas_fisicas(numero)",
+      dataInicial,
+      dataFinal,
+      config,
+    });
 
     if (comandasError) {
       setError(comandasError.message);
@@ -66,11 +57,14 @@ function RelatoriosContent() {
     const comandaIds = (comandasData || []).map((c) => c.id);
     let itensData = [];
     if (comandaIds.length > 0) {
-      const { data, error: itensError } = await supabase
-        .from("comanda_itens")
-        .select("nome_produto, quantidade, preco_unitario, comanda_id, setor, divisao_de")
-        .in("comanda_id", comandaIds)
-        .neq("status", "cancelado");
+      const { data, error: itensError } = await buscarEmLotes(comandaIds, (lote) =>
+        supabase
+          .from("comanda_itens")
+          .select("nome_produto, quantidade, preco_unitario, comanda_id, setor, divisao_de", { count: "exact" })
+          .in("comanda_id", lote)
+          .neq("status", "cancelado")
+          .order("id")
+      );
 
       if (itensError) {
         setError(itensError.message);
@@ -83,15 +77,21 @@ function RelatoriosContent() {
     // Pagamentos divididos: busca as partes (cada parte conta na sua forma de pagamento).
     const divididas = (comandasData || []).filter((c) => c.forma_pagamento === "dividido").map((c) => c.id);
     const partes = {};
-    for (let i = 0; i < divididas.length; i += 100) {
-      const { data: partesData } = await supabase
+    const { data: partesData, error: partesError } = await buscarEmLotes(divididas, (lote) =>
+      supabase
         .from("comanda_pagamentos")
-        .select("comanda_id, forma, valor, valor_recebido, troco")
-        .in("comanda_id", divididas.slice(i, i + 100));
-      (partesData || []).forEach((p) => {
-        (partes[p.comanda_id] = partes[p.comanda_id] || []).push(p);
-      });
+        .select("comanda_id, forma, valor, valor_recebido, troco", { count: "exact" })
+        .in("comanda_id", lote)
+        .order("id")
+    );
+    if (partesError) {
+      setError(partesError.message);
+      setLoading(false);
+      return;
     }
+    partesData.forEach((p) => {
+      (partes[p.comanda_id] = partes[p.comanda_id] || []).push(p);
+    });
 
     setComandas(comandasData || []);
     setPartesPorComanda(partes);
@@ -102,7 +102,7 @@ function RelatoriosContent() {
   useEffect(() => {
     loadRelatorio();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [dataInicial, dataFinal]);
+  }, [dataInicial, dataFinal, config]);
 
   const aplicarPreset = (inicio, fim) => {
     setDataInicial(inicio);
@@ -165,11 +165,8 @@ function RelatoriosContent() {
 
   const dias = listaDeDias(dataInicial, dataFinal);
   const porDia = dias.map((dia) => {
-    const total = comandas
-      .filter((c) => c.fechada_at && c.fechada_at.slice(0, 10) === dia)
-      .reduce((soma, c) => soma + faturamentoDe(c), 0);
-    const [, mes, diaNum] = dia.split("-");
-    return { label: `${diaNum}/${mes}`, value: total };
+    const total = comandas.filter((c) => c.dia === dia).reduce((soma, c) => soma + faturamentoDe(c), 0);
+    return { label: diaMes(dia), value: total };
   });
 
   // Produtos mais vendidos, separados por setor (Cozinha / Bar). Valores dos produtos, antes do
@@ -193,6 +190,7 @@ function RelatoriosContent() {
   const relatorio = () =>
     montarRelatorio({
       restaurante: restaurant?.name,
+      fuso: config.fuso,
       dataInicial,
       dataFinal,
       comandas,
@@ -224,16 +222,16 @@ function RelatoriosContent() {
       <div className="card">
         <h2>Período</h2>
         <div className="inline-form">
-          <button className="btn-secondary" style={{ width: "auto", padding: "8px 14px" }} onClick={() => aplicarPreset(hojeString(), hojeString())}>
+          <button className="btn-secondary" style={{ width: "auto", padding: "8px 14px" }} onClick={() => aplicarPreset(hojeString(config), hojeString(config))}>
             Hoje
           </button>
-          <button className="btn-secondary" style={{ width: "auto", padding: "8px 14px" }} onClick={() => aplicarPreset(diasAtras(6), hojeString())}>
+          <button className="btn-secondary" style={{ width: "auto", padding: "8px 14px" }} onClick={() => aplicarPreset(diasAtras(6, config), hojeString(config))}>
             Últimos 7 dias
           </button>
-          <button className="btn-secondary" style={{ width: "auto", padding: "8px 14px" }} onClick={() => aplicarPreset(diasAtras(29), hojeString())}>
+          <button className="btn-secondary" style={{ width: "auto", padding: "8px 14px" }} onClick={() => aplicarPreset(diasAtras(29, config), hojeString(config))}>
             Últimos 30 dias
           </button>
-          <button className="btn-secondary" style={{ width: "auto", padding: "8px 14px" }} onClick={() => aplicarPreset(inicioDoMes(), hojeString())}>
+          <button className="btn-secondary" style={{ width: "auto", padding: "8px 14px" }} onClick={() => aplicarPreset(inicioDoMes(config), hojeString(config))}>
             Este mês
           </button>
         </div>
@@ -244,10 +242,17 @@ function RelatoriosContent() {
           </div>
           <div className="field">
             <label>Até</label>
-            <input type="date" value={dataFinal} onChange={(e) => setDataFinal(e.target.value)} min={dataInicial} max={hojeString()} />
+            <input type="date" value={dataFinal} onChange={(e) => setDataFinal(e.target.value)} min={dataInicial} max={hojeString(config)} />
           </div>
         </div>
       </div>
+
+      {disponivel && !salvo && (
+        <div className="info-box">
+          Configure o <Link to="/gestao/administracao/funcionamento">horário de funcionamento</Link> para as vendas depois da
+          meia-noite entrarem no dia certo. Por enquanto o dia vira à meia-noite.
+        </div>
+      )}
 
       <p style={{ color: "var(--color-text-muted)", fontSize: "0.85rem" }}>
         O faturamento abaixo não inclui o 10% da casa — veja o total dele em{" "}
@@ -351,12 +356,10 @@ function RelatoriosContent() {
               {comandas.map((c) => (
                 <tr key={c.id}>
                   <td>
-                    {new Date(c.fechada_at).toLocaleString("pt-BR", {
-                      day: "2-digit",
-                      month: "2-digit",
-                      hour: "2-digit",
-                      minute: "2-digit",
-                    })}
+                    {dataHoraNoFuso(c.fechada_at, config.fuso)}
+                    {c.dia !== partesNoFuso(c.fechada_at, config.fuso).dia && (
+                      <small style={{ display: "block", color: "var(--color-text-muted)" }}>conta no dia {diaMes(c.dia)}</small>
+                    )}
                   </td>
                   <td>{identificarComanda(c)}</td>
                   <td>
@@ -423,7 +426,7 @@ function RelatoriosContent() {
 export default function RelatoriosAdmin() {
   return (
     <AdminPinGate>
-      <RelatoriosContent />
+      <ComFuncionamento>{(funcionamento) => <RelatoriosContent funcionamento={funcionamento} />}</ComFuncionamento>
     </AdminPinGate>
   );
 }

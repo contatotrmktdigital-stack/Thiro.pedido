@@ -1,5 +1,6 @@
 // Relatório para baixar (PDF e CSV). Usa os MESMOS números da tela de Relatórios.
 import { totaisPorSetor } from "./setor";
+import { dataHoraNoFuso } from "./diaComercial";
 
 const LABEL_PAGAMENTO = { dinheiro: "Dinheiro", debito: "Débito", credito: "Crédito", pix: "Pix", dividido: "Dividido" };
 const LABEL_TIPO = { mesa: "Mesa", balcao: "Balcão", delivery: "Delivery" };
@@ -25,7 +26,7 @@ function textoPagamento(c, partes) {
 }
 
 // Monta o relatório em partes (tabelas) com valores crus; PDF e CSV só formatam.
-export function montarRelatorio({ restaurante, dataInicial, dataFinal, comandas, itens, partesPorComanda, porFormaPagamento }) {
+export function montarRelatorio({ restaurante, fuso, dataInicial, dataFinal, comandas, itens, partesPorComanda, porFormaPagamento }) {
   const faturamentoDe = (c) => Number(c.valor_total || 0) - Number(c.valor_taxa_servico || 0);
   const entregaDe = (c) => (c.tipo === "delivery" ? Number(c.taxa_entrega) || 0 : 0);
   // produtos = total − 10% da casa − entrega + desconto de fidelidade
@@ -63,11 +64,12 @@ export function montarRelatorio({ restaurante, dataInicial, dataFinal, comandas,
     ],
   };
 
-  const ordenadas = [...comandas].sort((a, b) => String(a.fechada_at).localeCompare(String(b.fechada_at)));
+  const ordenadas = [...comandas].sort((a, b) => a.dia.localeCompare(b.dia) || new Date(a.fechada_at) - new Date(b.fechada_at));
   const vendas = {
     titulo: "Vendas (uma linha por comanda)",
     colunas: [
-      { nome: "Data/hora", tipo: "texto" },
+      { nome: "Dia da venda", tipo: "texto" },
+      { nome: "Fechada em", tipo: "texto" },
       { nome: "Comanda", tipo: "texto" },
       { nome: "Tipo", tipo: "texto" },
       { nome: "Pagamento", tipo: "texto" },
@@ -79,7 +81,8 @@ export function montarRelatorio({ restaurante, dataInicial, dataFinal, comandas,
       { nome: "Troco", tipo: "dinheiro" },
     ],
     linhas: ordenadas.map((c) => [
-      new Date(c.fechada_at).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" }),
+      dataBr(c.dia),
+      dataHoraNoFuso(c.fechada_at, fuso),
       nomeComanda(c),
       LABEL_TIPO[c.tipo] || c.tipo,
       textoPagamento(c, partesPorComanda[c.id]),
