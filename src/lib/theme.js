@@ -72,4 +72,33 @@ export function buildRestaurantThemeVars(hex) {
   };
 }
 
+// Texto que fica por cima da cor de destaque: escuro quando a cor é clara (amarelo, verde-limão...).
+function textoSobre(hex) {
+  const n = parseInt(hex.slice(1), 16);
+  const canal = (v) => {
+    const c = v / 255;
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  };
+  const brilho = 0.2126 * canal(n >> 16) + 0.7152 * canal((n >> 8) & 255) + 0.0722 * canal(n & 255);
+  return brilho > 0.3 ? "#10141a" : "#ffffff";
+}
+
+// Cores das telas da equipe (fundo escuro), na cor do restaurante, com tons que dão leitura.
+// --papel-cor é o tom fechado usado na notinha, que continua branca como papel.
+export function buildStaffThemeVars(hex) {
+  const hsl = hexToHsl(hex) || hexToHsl(DEFAULT_COR_PRIMARIA);
+  const { h } = hsl;
+  const s = Math.max(hsl.s, 35);
+  const acento = hslToHex(h, s, 46);
+  return {
+    "--color-blue-900": "#e9edf2",
+    "--color-blue-700": acento,
+    "--color-blue-600": hslToHex(h, s, 58),
+    "--color-blue-100": hslToHex(h, Math.min(s, 45), 18),
+    "--acento-claro": hslToHex(h, s, 74),
+    "--papel-cor": hslToHex(h, s, 22),
+    "--sobre-acento": textoSobre(acento),
+  };
+}
+
 export const DEFAULT_COR_PRIMARIA = "#1d4ed8";

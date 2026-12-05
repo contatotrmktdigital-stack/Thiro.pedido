@@ -7,6 +7,7 @@ import { PERFIS, aplicarPerfil, perfilPorId } from "../../lib/impressao/perfis";
 import { useImpressaoConfig } from "../../lib/impressao/useImpressaoConfig";
 import { montarTeste } from "../../lib/impressao/cupom";
 import { blocosParaHtml, imprimirCupom } from "../../lib/impressao/imprimir";
+import Icone from "../../components/Icone";
 
 const CAMPOS_SALVAR = [
   "modelo",
@@ -194,7 +195,7 @@ function ImpressaoContent() {
             {saving ? "Salvando..." : "Salvar"}
           </button>
           <button type="button" className="btn-secondary" onClick={imprimirTeste} style={{ width: "auto", padding: "10px 24px" }}>
-            🖨 Imprimir teste
+            <Icone nome="impressora" /> Imprimir teste
           </button>
         </div>
       </form>

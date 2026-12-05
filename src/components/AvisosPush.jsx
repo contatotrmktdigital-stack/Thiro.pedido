@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { ativarPush, desativarPush, ehIphone, estadoPush, instaladoNaTela } from "../lib/push";
+import Icone from "./Icone";
 
 function areaDaRota(pathname) {
   if (pathname.startsWith("/cozinha")) return "cozinha";
@@ -76,7 +77,8 @@ export default function AvisosPush() {
   return (
     <div className="avisos-push">
       <button type="button" className="avisos-push-botao" disabled={ocupado} onClick={alternar}>
-        {ocupado ? "..." : estado === "ativo" ? "🔔 Avisos ligados neste aparelho · desligar" : "🔔 Ativar avisos neste aparelho"}
+        <Icone nome="sino" />
+        {ocupado ? "..." : estado === "ativo" ? "Avisos ligados neste aparelho · desligar" : "Ativar avisos neste aparelho"}
       </button>
       {erro && <p className="avisos-push-dica erro">{erro}</p>}
     </div>

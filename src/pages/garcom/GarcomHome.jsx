@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { supabase } from "../../lib/supabaseClient";
 import { useAuth } from "../../context/AuthContext";
 import { useOrigem } from "../../lib/origem";
+import ValorAnimado from "../../components/ValorAnimado";
 
 const TIPOS = [
   { value: "mesa", label: "Mesa" },
@@ -26,10 +27,6 @@ function labelComanda(comanda) {
       comanda.cliente_nome ||
       new Date(comanda.created_at).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }),
   };
-}
-
-function formatMoeda(valor) {
-  return Number(valor || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 }
 
 // Resumo de uma linha do que está acontecendo na comanda, pra o garçom bater o olho.
@@ -324,7 +321,9 @@ export default function GarcomHome() {
                   <span>
                     {qtdItens} {qtdItens === 1 ? "item" : "itens"}
                   </span>
-                  <strong>{formatMoeda(total)}</strong>
+                  <strong>
+                    <ValorAnimado valor={total} />
+                  </strong>
                 </span>
               </button>
             );

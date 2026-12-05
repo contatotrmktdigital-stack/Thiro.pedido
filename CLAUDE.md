@@ -1268,6 +1268,34 @@ de terceiros) também poderão usar, cada um com dados 100% isolados dos demais.
       reorganizadas com cara de site profissional (pedido do dono em 04/12); 5) chatbot na Gestão que responde sobre
       o próprio restaurante (a confirmar: perguntas prontas sem custo ou IA paga).
 
+- [x] **Fase 2: visual tecnológico das telas da equipe (04/12).** Sem mudar rotas, dados ou comandas/QR; o único SQL é o
+      `045_cores_degrade.sql` (duas colunas opcionais). Tudo fica em `src/equipe.css`, preso à classe `.equipe` do `AppLayout` (tela do cliente,
+      página inicial, login e super admin **não mudam**). **Todas as telas da equipe são escuras** (a notinha
+      continua branca como papel e a etiqueta de QR sai preta no branco); a cor de destaque continua a de cada restaurante (`buildStaffThemeVars` em `theme.js`). Fontes
+      Space Grotesk + JetBrains Mono (Google Fonts, carregadas só nas telas da equipe). Referência de gosto do
+      dono: paysec.com.br (fundo escuro azulado, bordas finas, ícone em quadradinho, botão com brilho suave).
+      Cozinha: cronômetro correndo, **barra que muda de cor a cada 5 min** (azul até 5, amarela 5–10, vermelha
+      10+; enche em 15), pedido novo entra piscando, pronto sai deslizando, contadores Novos/Preparando/
+      Atrasados, selo "ao vivo" ligado ao tempo real. Garçom: total que conta (`ValorAnimado.jsx`), etiquetas
+      de situação; no celular os itens da comanda viram bloquinhos (sem rolar de lado). Gestão em grupos
+      **Vendas / Cardápio e estoque / Configurações**. Emojis trocados por ícones de linha (`Icone.jsx`),
+      sem emoji nas categorias (`categoriaEmoji.js` removido). Quem desliga animações no aparelho vê tudo
+      parado (só o pedido novo ainda pisca a borda). Testado no navegador com banco de mentira (computador e
+      375 px); não testado com o banco real.
+      **Tela inicial refeita (04/12, o dono achou "muito IA"; escolheu a opção B):** dois blocos grandes,
+      Garçom (nº de comandas abertas) e Cozinha (pedidos na fila e atrasados),
+      faixa **Gestão** (pede senha) e link **Rádio**; data e hora no alto. Os atalhos do topo ficam escondidos
+      só em `/gestao`. **Sem valores de venda nessa tela** (dinheiro só depois da senha). Limites de tempo do
+      pedido em `src/lib/tempoPedido.js`. O dono não quer cara genérica de IA (cartões iguais com ícone e
+      frase): preferir informação real do restaurante na tela.
+      **Fundo em degradê em todas as telas da equipe, escolhido por restaurante (04/12):** grade fina com
+      uma luz em cima à esquerda e outra embaixo à direita. Gestão › Identidade visual › "Cores do fundo":
+      combinações prontas ou duas cores livres (`CoresDoFundo.jsx`, `lib/cores.js`); vazio = cor principal +
+      verde-água. Imagem de fundo cadastrada continua valendo no lugar do degradê. `lib/restaurante.js` busca o
+      restaurante sem essas colunas se o SQL 045 ainda não rodou. Cores claras fixas do `App.css` ganharam
+      versão escura no fim do `equipe.css`: **cor nova no `App.css` precisa ser conferida no fundo escuro.**
+      SQL testado no PGlite; telas testadas com banco de mentira.
+
 ## Como trabalhar neste projeto
 
 - O usuário (Thiago) não é técnico — explique passos em português simples, sem jargão

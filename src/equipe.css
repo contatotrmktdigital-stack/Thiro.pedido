@@ -1,0 +1,1367 @@
+/* Visual das telas da equipe (garçom, cozinha, gestão, rádio e caixa).
+   Tudo fica preso em .equipe (AppLayout), então a tela do cliente (QR), a página inicial,
+   o login e o super admin NÃO mudam.
+   A cor de destaque continua sendo a de cada restaurante (--color-blue-*). */
+
+.app-shell.equipe {
+  --fonte: "Space Grotesk", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+  --color-bg: #0b0f18;
+  --color-surface: #141a26;
+  --color-border: #283042;
+  --color-text: #e9edf2;
+  --color-text-muted: #98a2b3;
+  --color-red-100: #3a1c1f;
+  --color-red-600: #e5453f;
+  --color-red-700: #ff948d;
+  --painel: rgba(20, 26, 38, 0.8);
+  --ok: #2fbf71;
+  --ok-fundo: #123324;
+  --aviso: #f0b429;
+  --aviso-fundo: #33280d;
+  --alerta: #ff6b64;
+  --alerta-fundo: #3a1c1f;
+  --tempo-azul: #3b9eff;
+  --tempo-amarelo: #f0b429;
+  --tempo-vermelho: #f0524b;
+  --acento-texto: var(--acento-claro, #8ab8ff);
+  --radius: 10px;
+  --raio-painel: 12px;
+  --shadow: none;
+  --brilho: 0 0 22px color-mix(in srgb, var(--color-blue-600) 38%, transparent);
+  position: relative;
+  z-index: 0;
+  background-color: #080b12;
+  color: var(--color-text);
+  color-scheme: dark;
+  font-family: var(--fonte);
+}
+
+/* Degradê com uma grade fina por cima. Fica parado atrás da tela enquanto o conteúdo rola.
+   Restaurante com imagem de fundo cadastrada vê a imagem no lugar. */
+.app-shell.equipe:not([style*="url("])::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.032) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.032) 1px, transparent 1px),
+    radial-gradient(70rem 45rem at 0% 0%, color-mix(in srgb, var(--degrade-1) 44%, transparent), transparent 62%),
+    radial-gradient(60rem 40rem at 105% 100%, color-mix(in srgb, var(--degrade-2) 25%, transparent), transparent 65%);
+  background-size: 44px 44px, 44px 44px, 100% 100%, 100% 100%;
+}
+
+/* ---------- Base ---------- */
+.equipe h1,
+.equipe h2,
+.equipe h3 {
+  color: var(--color-text);
+  font-family: var(--fonte);
+  letter-spacing: -0.015em;
+}
+
+.equipe textarea {
+  font-family: inherit;
+}
+
+.equipe a:not([class]) {
+  color: var(--acento-texto);
+}
+
+.equipe button:focus-visible,
+.equipe a:focus-visible {
+  outline: 2px solid var(--color-blue-600);
+  outline-offset: 2px;
+}
+
+.equipe button:not(:disabled):active {
+  transform: scale(0.98);
+}
+
+.equipe .icone {
+  flex-shrink: 0;
+  vertical-align: -0.2em;
+}
+
+.equipe .valor,
+.equipe .num,
+.equipe .comanda-total-topo strong,
+.equipe .comanda-barra-info strong {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.03em;
+}
+
+/* ---------- Topo e áreas ---------- */
+.equipe .topbar {
+  padding: 12px clamp(0.75rem, 2vw, 2rem);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  background: transparent;
+  box-shadow: none;
+  color: var(--color-text);
+}
+
+.equipe .brand-mark {
+  border-radius: 8px;
+  background: var(--color-blue-700);
+  color: var(--sobre-acento);
+}
+
+.equipe .role-badge {
+  background: var(--color-blue-100);
+  color: var(--color-blue-900);
+}
+
+.equipe .logout-btn,
+.equipe .sino-botao:not(.ativo) {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--color-text);
+}
+
+.equipe .logout-btn:hover,
+.equipe .sino-botao:not(.ativo):hover {
+  border-color: var(--color-blue-600);
+  background: var(--color-bg);
+}
+
+.equipe .area-nav {
+  border-bottom-color: rgba(255, 255, 255, 0.08);
+  background: rgba(11, 15, 24, 0.97);
+}
+
+.equipe .area-chip {
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--color-text-muted);
+}
+
+.equipe .area-chip:hover {
+  border-color: var(--color-blue-600);
+  color: var(--color-text);
+}
+
+.equipe .area-chip.ativa {
+  border-color: var(--color-blue-700);
+  background: var(--color-blue-700);
+  box-shadow: var(--brilho);
+  color: var(--sobre-acento);
+}
+
+@media (max-width: 480px) {
+  .equipe .area-nav {
+    gap: 6px;
+  }
+
+  .equipe .area-chip {
+    min-width: 0;
+    padding: 10px 4px;
+    font-size: 0.9rem;
+  }
+}
+
+/* ---------- Painéis, campos, botões ---------- */
+.equipe input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="range"]):not([type="file"]),
+.equipe select,
+.equipe textarea {
+  border-color: var(--color-border);
+  background-color: var(--color-surface);
+  color: var(--color-text);
+}
+
+.equipe .card {
+  border: 1px solid var(--color-border);
+  background: var(--painel);
+  border-radius: var(--raio-painel);
+  box-shadow: none;
+}
+
+.equipe .field input,
+.equipe .field select,
+.equipe .field textarea {
+  border-radius: var(--radius);
+  color: var(--color-text);
+}
+
+.equipe input[type="checkbox"],
+.equipe input[type="radio"] {
+  accent-color: var(--color-blue-700);
+}
+
+.equipe .field input[type="checkbox"],
+.equipe .field input[type="radio"] {
+  width: auto;
+  margin: 0 8px 0 0;
+  vertical-align: middle;
+}
+
+.equipe .btn-primary {
+  background: var(--color-blue-700);
+  box-shadow: var(--brilho);
+  color: var(--sobre-acento);
+  transition: filter 0.15s ease, box-shadow 0.15s ease, transform 0.08s ease;
+}
+
+.equipe .btn-primary:hover {
+  background: var(--color-blue-700);
+  filter: brightness(1.12);
+}
+
+.equipe .btn-primary.btn-accent {
+  background: var(--color-red-600);
+  box-shadow: 0 4px 16px color-mix(in srgb, var(--color-red-600) 28%, transparent);
+  color: #fff;
+}
+
+.equipe .btn-primary:disabled {
+  background: var(--color-border);
+  box-shadow: none;
+  color: var(--color-text-muted);
+  filter: none;
+}
+
+.equipe .btn-secondary {
+  background: var(--color-surface);
+  color: var(--color-text);
+  transition: border-color 0.15s ease, background 0.15s ease, transform 0.08s ease;
+}
+
+.equipe .btn-secondary:hover:not(:disabled) {
+  border-color: var(--color-blue-600);
+  background: var(--color-bg);
+}
+
+.equipe .info-box,
+.equipe .error-box {
+  border: 1px solid color-mix(in srgb, currentColor 22%, transparent);
+}
+
+.equipe .table-list th {
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+}
+
+.equipe .table-list tbody tr {
+  transition: background 0.15s ease;
+}
+
+.equipe .table-list tbody tr:hover {
+  background: color-mix(in srgb, var(--color-blue-600) 6%, transparent);
+}
+
+/* Etiquetas de situação: quadradas, com um ponto da cor */
+.equipe .status-pill,
+.equipe .garcom-situacao,
+.equipe .setor-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 6px;
+}
+
+.equipe .status-pill::before,
+.equipe .garcom-situacao::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.equipe .status-pill.active,
+.equipe .garcom-situacao.entregue {
+  background: var(--ok-fundo);
+  color: var(--ok);
+}
+
+.equipe .status-pill.inactive,
+.equipe .garcom-situacao.pendente {
+  background: var(--alerta-fundo);
+  color: var(--alerta);
+}
+
+.equipe .garcom-situacao.preparo {
+  background: var(--aviso-fundo);
+  color: var(--aviso);
+}
+
+.equipe .garcom-situacao.pendente::before,
+.equipe .garcom-situacao.preparo::before {
+  animation: eq-pulso 1.6s ease-in-out infinite;
+}
+
+/* Link "Voltar" no alto das telas */
+.equipe .page-content a:not([class])[href="/gestao/administracao"],
+.equipe .page-content a:not([class])[href="/gestao/administracao/estoque"],
+.equipe .page-content a:not([class])[href="/gestao/pedidos"],
+.equipe .page-content a:not([class])[href="/garcom"],
+.equipe .page-content a:not([class])[href="/caixa"] {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+/* ---------- Janelas de confirmação ---------- */
+.equipe .modal-backdrop {
+  background: rgba(8, 11, 16, 0.6);
+  backdrop-filter: blur(3px);
+}
+
+.equipe .modal-card {
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+  animation: eq-sobe 0.22s ease-out backwards;
+}
+
+/* ---------- Tela inicial: painel com fundo em degradê ---------- */
+.equipe .so-leitor {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.equipe .inicio {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.equipe .inicio-topo {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.equipe .inicio-hora {
+  font-family: var(--mono);
+  font-size: clamp(1.9rem, 4vw, 2.8rem);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+}
+
+.equipe .inicio-data {
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+}
+
+.equipe .inicio-data::first-letter {
+  text-transform: uppercase;
+}
+
+.equipe .inicio-radio,
+.equipe .inicio-bloco,
+.equipe .inicio-gestao {
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.085), rgba(255, 255, 255, 0.025));
+  backdrop-filter: blur(12px);
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.equipe .inicio-radio {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 16px;
+  border-radius: var(--radius);
+  font-weight: 600;
+}
+
+.equipe .inicio-radio .radio-ponto {
+  margin-left: 0;
+}
+
+.equipe .inicio-blocos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(19rem, 100%), 1fr));
+  gap: 16px;
+}
+
+.equipe .inicio-bloco {
+  --luz: var(--degrade-1);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 20px;
+  min-height: clamp(17rem, 48vh, 25rem);
+  overflow: hidden;
+  padding: clamp(1.2rem, 2.2vw, 1.8rem);
+  border-radius: 16px;
+  animation: eq-sobe 0.35s ease-out backwards;
+  transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.equipe .inicio-cozinha {
+  --luz: var(--degrade-2);
+  animation-delay: 0.07s;
+}
+
+/* Fio de luz no alto de cada painel */
+.equipe .inicio-bloco::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--luz), transparent);
+}
+
+.equipe .inicio-bloco:hover,
+.equipe .inicio-gestao:hover {
+  border-color: color-mix(in srgb, var(--color-blue-600) 70%, transparent);
+  box-shadow: 0 0 34px color-mix(in srgb, var(--color-blue-600) 30%, transparent);
+  transform: translateY(-2px);
+}
+
+.equipe .inicio-cabeca {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.equipe .inicio-nome {
+  font-size: clamp(1.4rem, 2.2vw, 1.8rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.equipe .inicio-total {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 6px 14px;
+  color: var(--color-text-muted);
+}
+
+.equipe .inicio-total > b {
+  color: var(--color-text);
+  font-family: var(--mono);
+  font-size: clamp(4rem, 8vw, 6.5rem);
+  line-height: 0.95;
+  letter-spacing: -0.06em;
+  text-shadow: 0 0 38px color-mix(in srgb, var(--luz) 65%, transparent);
+  animation: eq-estala 0.4s ease-out backwards;
+  transform-origin: left bottom;
+}
+
+.equipe .inicio-total > span {
+  padding-bottom: 6px;
+}
+
+.equipe .inicio-antigo {
+  margin-left: auto;
+  text-align: right;
+  font-size: 0.8rem;
+}
+
+.equipe .inicio-antigo strong {
+  display: block;
+  color: var(--color-text);
+  font-family: var(--mono);
+  font-size: 1.5rem;
+}
+
+.equipe .inicio-mesas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-height: 4.6rem;
+  align-content: flex-end;
+}
+
+.equipe .inicio-mesas span {
+  padding: 5px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.05);
+  font-family: var(--mono);
+  font-size: 0.78rem;
+}
+
+.equipe .inicio-mesas em,
+.equipe .inicio-legendas em {
+  color: var(--color-text-muted);
+  font-style: normal;
+}
+
+.equipe .inicio-tempos {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 12px;
+  min-height: 4.6rem;
+}
+
+.equipe .inicio-barra {
+  display: flex;
+  gap: 3px;
+  height: 10px;
+  overflow: hidden;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.equipe .inicio-barra i {
+  flex-basis: 0;
+  transition: flex-grow 0.6s ease;
+}
+
+.equipe .inicio-barra .azul {
+  background: var(--tempo-azul);
+}
+
+.equipe .inicio-barra .amarelo {
+  background: var(--tempo-amarelo);
+}
+
+.equipe .inicio-barra .vermelho {
+  background: var(--tempo-vermelho);
+}
+
+.equipe .inicio-legendas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+}
+
+.equipe .inicio-legendas b {
+  font-family: var(--mono);
+  font-size: 1.05rem;
+}
+
+.equipe .inicio-legendas .azul b {
+  color: var(--tempo-azul);
+}
+
+.equipe .inicio-legendas .amarelo b {
+  color: var(--tempo-amarelo);
+}
+
+.equipe .inicio-legendas .vermelho b {
+  color: var(--tempo-vermelho);
+}
+
+.equipe .inicio-gestao {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding: 18px clamp(1.2rem, 2.2vw, 1.8rem);
+  border-radius: 16px;
+  animation: eq-sobe 0.35s ease-out 0.14s backwards;
+  transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.equipe .inicio-gestao-nome,
+.equipe .inicio-gestao-texto {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.equipe .inicio-gestao-nome {
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.equipe .inicio-gestao-texto {
+  color: var(--color-text-muted);
+}
+
+@media (max-width: 640px) {
+  .equipe .inicio-bloco {
+    gap: 14px;
+    min-height: 0;
+  }
+
+  .equipe .inicio-mesas,
+  .equipe .inicio-tempos {
+    min-height: 0;
+  }
+}
+
+/* ---------- Gestão: blocos em grupos ---------- */
+.equipe .gestao {
+  gap: 1.4rem;
+}
+
+.equipe .gestao-grupo h2 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 0.7rem;
+  color: var(--color-text-muted);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.equipe .gestao-grupo h2::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--color-border);
+}
+
+.equipe .gestao-grade {
+  flex: none;
+  grid-template-columns: repeat(auto-fill, minmax(min(13rem, 42vw), 1fr));
+  grid-auto-rows: minmax(7.5rem, auto);
+}
+
+.equipe .gestao-bloco {
+  background: var(--painel);
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  border-radius: var(--raio-painel);
+  box-shadow: none;
+  text-align: left;
+  animation: eq-sobe 0.3s ease-out backwards;
+}
+
+.equipe .gestao-bloco:hover,
+.equipe .gestao-bloco:focus-visible {
+  border-color: var(--color-blue-600);
+  box-shadow: var(--brilho);
+}
+
+.equipe .gestao-bloco-icone {
+  width: 2.8rem;
+  height: 2.8rem;
+  border: 1px solid color-mix(in srgb, var(--color-blue-600) 30%, transparent);
+  border-radius: 10px;
+}
+
+.equipe .gestao-bloco-icone svg {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+/* ---------- Garçom ---------- */
+.equipe .garcom-nova {
+  padding: 15px 18px;
+}
+
+.equipe .garcom-notinhas {
+  color: var(--color-text);
+}
+
+.equipe .garcom-secao span {
+  border-radius: 6px;
+  font-family: var(--mono);
+}
+
+.equipe .garcom-comanda {
+  background: var(--painel);
+  border-radius: var(--raio-painel);
+  box-shadow: none;
+  animation: eq-entra 0.3s ease-out backwards;
+}
+
+.equipe .garcom-comanda:hover {
+  border-color: var(--color-blue-600);
+  box-shadow: var(--brilho);
+}
+
+.equipe .garcom-comanda-base strong {
+  font-size: 1.15rem;
+}
+
+.equipe .comanda-total-topo strong {
+  color: var(--color-text);
+}
+
+.equipe .itens-tabela tbody tr {
+  animation: eq-entra 0.35s ease-out backwards;
+}
+
+/* o valor animado é um <span>: não pode pegar o estilo miúdo dos rótulos ao redor */
+.equipe .comanda-total-topo .valor,
+.equipe .comanda-barra-info .valor,
+.equipe .garcom-comanda-base .valor {
+  display: inline;
+  color: inherit;
+  font-size: inherit;
+  text-transform: none;
+}
+
+.equipe .itens-tabela td {
+  vertical-align: middle;
+}
+
+.equipe .itens-tabela td button {
+  flex: 0 0 auto;
+  width: auto;
+}
+
+.equipe .categoria-sidebar-item {
+  justify-content: center;
+  min-height: 3.6rem;
+  border-radius: var(--radius);
+  box-shadow: none;
+  font-size: 0.82rem;
+}
+
+.equipe .categoria-sidebar-item.ativa {
+  border-color: var(--color-blue-700);
+  background: var(--color-blue-700);
+  box-shadow: var(--brilho);
+  color: var(--sobre-acento);
+  transform: none;
+}
+
+.equipe .btn-secondary.produto-botao {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+  border-radius: var(--raio-painel);
+}
+
+.equipe .btn-secondary.produto-botao:hover:not(:disabled) {
+  box-shadow: var(--brilho);
+}
+
+.equipe .produto-preco {
+  color: var(--acento-texto);
+  font-family: var(--mono);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.equipe .comanda-barra {
+  border-radius: var(--raio-painel);
+  box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.12);
+}
+
+/* No celular cada item vira um bloquinho: nome em cima, valores no meio, botões embaixo (sem rolar de lado) */
+@media (max-width: 600px) {
+  .equipe .itens-tabela,
+  .equipe .itens-tabela tbody {
+    display: block;
+  }
+
+  .equipe .itens-tabela thead {
+    display: none;
+  }
+
+  .equipe .itens-tabela tbody tr {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 6px 14px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .equipe .itens-tabela tbody td {
+    padding: 0;
+    border: 0;
+  }
+
+  .equipe .itens-tabela tbody td:nth-child(1) {
+    grid-column: 1 / -1;
+    font-size: 1rem;
+    font-weight: 600;
+  }
+
+  .equipe .itens-tabela tbody td:nth-child(2)::after {
+    content: " un.";
+    color: var(--color-text-muted);
+  }
+
+  .equipe .itens-tabela tbody td:nth-child(4) {
+    justify-self: end;
+  }
+
+  .equipe .itens-tabela tbody td:nth-child(5) {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 700px) {
+  .equipe .produtos-area {
+    width: 100%;
+  }
+}
+
+/* ---------- Cozinha ---------- */
+.equipe .cozinha-resumo {
+  align-items: center;
+}
+
+.equipe .cozinha-titulo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.equipe .ao-vivo {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 10px;
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  color: var(--color-text-muted);
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.equipe .ao-vivo i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--color-text-muted);
+}
+
+.equipe .ao-vivo.ligado {
+  color: var(--ok);
+}
+
+.equipe .ao-vivo.ligado i {
+  background: var(--ok);
+  animation: eq-anel 1.8s ease-out infinite;
+}
+
+.equipe .cozinha-contadores {
+  gap: 10px;
+}
+
+.equipe .cozinha-contadores span {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 6.4rem;
+  padding: 8px 14px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--raio-painel);
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.equipe .cozinha-contadores b {
+  display: block;
+  font-family: var(--mono);
+  font-size: 1.7rem;
+  line-height: 1.15;
+  animation: eq-estala 0.4s ease-out backwards;
+}
+
+.equipe .cozinha-contadores .novos b {
+  color: var(--tempo-azul);
+}
+
+.equipe .cozinha-contadores .preparo b {
+  color: var(--tempo-amarelo);
+}
+
+.equipe .cozinha-contadores .atrasados.tem {
+  border-color: var(--tempo-vermelho);
+  background: var(--alerta-fundo);
+}
+
+.equipe .cozinha-contadores .atrasados.tem b {
+  color: var(--alerta);
+}
+
+.equipe .cozinha-controles {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 18px;
+}
+
+.equipe .cozinha-controles:empty {
+  display: none;
+}
+
+.equipe .cozinha-controles .avisos-push,
+.equipe .cozinha-controles .radio-cozinha,
+.equipe .cozinha-controles .radio-falar-mini {
+  margin-top: 0;
+}
+
+.equipe .cozinha-aba {
+  border-radius: var(--radius);
+}
+
+.equipe .cozinha-aba.ativa {
+  color: var(--sobre-acento);
+}
+
+.equipe .cozinha-coluna-titulo span {
+  border-radius: 6px;
+  color: var(--color-text);
+  font-family: var(--mono);
+}
+
+.equipe .cozinha-vazio {
+  border-radius: var(--raio-painel);
+}
+
+.equipe .cozinha-card {
+  --cor-tempo: var(--tempo-azul);
+  background: var(--painel);
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--raio-painel);
+  box-shadow: none;
+  animation: eq-entra 0.35s ease-out backwards;
+}
+
+.equipe .cozinha-card.faixa-amarelo {
+  --cor-tempo: var(--tempo-amarelo);
+  border-color: color-mix(in srgb, var(--cor-tempo) 45%, var(--color-border));
+}
+
+.equipe .cozinha-card.faixa-vermelho {
+  --cor-tempo: var(--tempo-vermelho);
+  border-color: var(--cor-tempo);
+}
+
+.equipe .cozinha-card.chegou {
+  animation: eq-entra 0.45s ease-out backwards, eq-pisca 1s ease-in-out 0.45s 6;
+}
+
+.equipe .cozinha-card.saindo {
+  pointer-events: none;
+  animation: eq-sai 0.3s ease-in forwards;
+}
+
+.equipe .cozinha-barra {
+  height: 6px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: var(--color-border);
+}
+
+.equipe .cozinha-barra i {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--cor-tempo);
+  transition: width 1s linear, background-color 0.6s ease;
+}
+
+.equipe .cozinha-tempo,
+.equipe .cozinha-tempo.atrasado {
+  color: var(--cor-tempo);
+  font-family: var(--mono);
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.equipe .cozinha-card-obs {
+  display: flex;
+  gap: 8px;
+  border: 1px solid color-mix(in srgb, var(--alerta) 35%, transparent);
+}
+
+.equipe .cozinha-bar-tag {
+  border-radius: 6px;
+  background: var(--color-blue-100);
+  color: var(--color-blue-900);
+}
+
+.equipe .cozinha-acao {
+  border-radius: var(--radius);
+  background: var(--color-blue-700);
+  box-shadow: var(--brilho);
+  color: var(--sobre-acento);
+}
+
+.equipe .cozinha-acao:hover:not(:disabled) {
+  background: var(--color-blue-700);
+  filter: brightness(1.15);
+}
+
+/* ---------- Avisos, chamados e rádio ---------- */
+.equipe .avisos-push-botao {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  color: var(--color-text);
+}
+
+.equipe .avisos-push-botao:hover:not(:disabled) {
+  border-color: var(--color-blue-600);
+}
+
+.equipe .avisos-push-dica {
+  color: var(--color-text-muted);
+}
+
+.equipe .avisos-push-dica.erro {
+  color: var(--alerta);
+}
+
+.equipe .sino-painel {
+  border-radius: var(--raio-painel);
+}
+
+.equipe .sino-rodape {
+  border-top-color: var(--color-border);
+}
+
+.equipe .sino-item.garcom .sino-item-texto span {
+  color: var(--aviso);
+}
+
+.equipe .sino-item.conta .sino-item-texto span {
+  color: var(--ok);
+}
+
+.equipe .sino-atender {
+  background: var(--color-blue-700);
+  color: var(--sobre-acento);
+}
+
+.equipe .radio-som,
+.equipe .radio-som-barra {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: var(--aviso-fundo);
+  color: var(--aviso);
+}
+
+.equipe .radio-status {
+  color: var(--color-text-muted);
+}
+
+.equipe .radio-status.online {
+  color: var(--ok);
+}
+
+.equipe .radio-status.erro,
+.equipe .radio-status.sessao,
+.equipe .radio-status.nao_configurado {
+  color: var(--alerta);
+}
+
+.equipe .radio-chip {
+  border-radius: 6px;
+}
+
+.equipe .radio-lista li {
+  border-color: var(--color-border);
+}
+
+.equipe .radio-lista li.falando {
+  border-color: var(--alerta);
+  background: var(--alerta-fundo);
+}
+
+.equipe .radio-lista li strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.equipe .radio-falar,
+.equipe .radio-falar-mini {
+  background: var(--color-blue-700);
+  box-shadow: var(--brilho);
+  color: var(--sobre-acento);
+}
+
+.equipe .radio-falar {
+  border: 1px solid color-mix(in srgb, var(--color-blue-600) 60%, transparent);
+  border-radius: 18px;
+}
+
+.equipe .radio-falar-mini {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  border-radius: var(--radius);
+}
+
+.equipe .radio-falar.falando,
+.equipe .radio-falar-mini.falando {
+  background: #dc2626;
+  color: #fff;
+}
+
+/* Barrinhas que mexem enquanto a pessoa fala */
+.equipe .eq {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 18px;
+}
+
+.equipe .eq i {
+  width: 3px;
+  height: 100%;
+  border-radius: 2px;
+  background: currentColor;
+  animation: eq-barra 0.7s ease-in-out infinite;
+}
+
+.equipe .eq i:nth-child(2) {
+  animation-delay: -0.5s;
+}
+
+.equipe .eq i:nth-child(3) {
+  animation-delay: -0.25s;
+}
+
+.equipe .eq i:nth-child(4) {
+  animation-delay: -0.6s;
+}
+
+.equipe .eq i:nth-child(5) {
+  animation-delay: -0.1s;
+}
+
+/* ---------- Ajustes para o fundo escuro ---------- */
+.equipe .fid-link,
+.equipe .comanda-nome-link,
+.equipe .garcom-secao span,
+.equipe .gestao-bloco-icone {
+  color: var(--acento-texto);
+}
+
+.equipe .fid-sucesso,
+.equipe .fid-selo.aprovada,
+.equipe .troco-destaque,
+.equipe .di-confirma,
+.equipe .radio-chip.on {
+  background: var(--ok-fundo);
+  color: var(--ok);
+}
+
+.equipe .fid-selo.pendente {
+  background: var(--aviso-fundo);
+  color: var(--aviso);
+}
+
+.equipe .fid-selo.recusada,
+.equipe .troco-destaque.falta,
+.equipe .radio-chip.off {
+  background: var(--alerta-fundo);
+  color: var(--alerta);
+}
+
+.equipe .pd-ok,
+.equipe .pd-troco {
+  color: var(--ok);
+}
+
+.equipe .pd-falta,
+.equipe .pd-erro,
+.equipe .pd-remover {
+  color: var(--alerta);
+}
+
+.equipe .fid-lista li,
+.equipe .fid-tabela td,
+.equipe .pd-parte,
+.equipe .di-destinos li {
+  border-color: var(--color-border);
+}
+
+.equipe .fid-lista li span,
+.equipe .fid-detalhe dt,
+.equipe .di-dica,
+.equipe .di-registro {
+  color: var(--color-text-muted);
+}
+
+.equipe .di-modo {
+  border-color: var(--color-border);
+}
+
+.equipe .di-modo.ativo {
+  border-color: var(--color-blue-600);
+}
+
+.equipe .setor-pill.cozinha {
+  background: var(--aviso-fundo);
+  color: var(--aviso);
+}
+
+.equipe .setor-pill.bar {
+  background: var(--color-blue-100);
+  color: var(--acento-texto);
+}
+
+/* Senha da administração: deixa o degradê aparecer */
+.equipe .centered-screen {
+  min-height: calc(100vh - 190px);
+  background: transparent;
+}
+
+.equipe .auth-card {
+  border: 1px solid var(--color-border);
+  background: var(--painel);
+}
+
+.equipe .auth-card .btn-primary.btn-accent {
+  background: var(--color-blue-700);
+  box-shadow: var(--brilho);
+  color: var(--sobre-acento);
+}
+
+/* A notinha continua branca, como papel */
+.equipe .notinha {
+  --color-surface: #ffffff;
+  --color-text: #10141a;
+  --color-text-muted: #5a6473;
+  --color-border: #d9dee5;
+  --color-bg: #141a26;
+  --color-blue-900: var(--papel-cor, #0b2559);
+  --color-red-600: #dc2626;
+  --color-red-700: #b91c1c;
+  color: var(--color-text);
+}
+
+.equipe .notinha-fullscreen .notinha {
+  --color-bg: #0b0f18;
+}
+
+/* ---------- Animações ---------- */
+@keyframes eq-entra {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+}
+
+@keyframes eq-sobe {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+@keyframes eq-sai {
+  to {
+    opacity: 0;
+    transform: translateX(110%);
+  }
+}
+
+@keyframes eq-pisca {
+  50% {
+    border-color: var(--color-blue-600);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-blue-600) 55%, transparent);
+  }
+}
+
+@keyframes eq-estala {
+  from {
+    opacity: 0.2;
+    transform: scale(1.5);
+  }
+}
+
+@keyframes eq-anel {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--ok) 70%, transparent);
+  }
+  100% {
+    box-shadow: 0 0 0 9px transparent;
+  }
+}
+
+@keyframes eq-pulso {
+  50% {
+    opacity: 0.25;
+  }
+}
+
+@keyframes eq-barra {
+  0%,
+  100% {
+    transform: scaleY(0.3);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+/* Quem pede menos movimento no aparelho vê tudo parado; a impressão também. */
+@media (prefers-reduced-motion: reduce) {
+  .app-shell.equipe *,
+  .app-shell.equipe *::before {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .app-shell.equipe .cozinha-card.saindo {
+    opacity: 0.4;
+  }
+
+  /* o aviso de pedido novo continua piscando a borda: muda a cor, nada se mexe */
+  .app-shell.equipe .cozinha-card.chegou {
+    animation: eq-pisca 1s ease-in-out 6 !important;
+  }
+}
+
+@media print {
+  .app-shell.equipe,
+  .app-shell.equipe * {
+    animation: none !important;
+    transform: none !important;
+    backdrop-filter: none !important;
+  }
+
+  /* no papel (etiqueta de QR) tudo volta a ser preto no branco */
+  .app-shell.equipe {
+    --color-bg: #ffffff;
+    --color-surface: #ffffff;
+    --color-border: #999999;
+    --color-text: #000000;
+    --color-text-muted: #333333;
+    --painel: #ffffff;
+    background: #ffffff !important;
+    color: #000000;
+    color-scheme: light;
+  }
+
+  .app-shell.equipe::before {
+    display: none;
+  }
+
+  body {
+    background: #ffffff !important;
+  }
+}

@@ -21,22 +21,37 @@ const ICONES = {
 };
 
 // Ordem: o que se usa no dia a dia primeiro, configurações por último.
-const BLOCOS = [
-  { to: "/gestao/pedidos", icone: "pedido", titulo: "Lançar pedido" },
-  { to: "/gestao/administracao/comandas-abertas", icone: "abertas", titulo: "Comandas em aberto" },
-  { to: "/caixa", icone: "notinhas", titulo: "Notinhas de hoje" },
-  { to: "/gestao/administracao/historico", icone: "historico", titulo: "Histórico de pedidos" },
-  { to: "/gestao/administracao/relatorios", icone: "relatorios", titulo: "Relatórios" },
-  { to: "/gestao/administracao/caixinha", icone: "caixinha", titulo: "10% da casa" },
-  { to: "/gestao/administracao/fidelidade", icone: "fidelidade", titulo: "Fidelidade" },
-  { to: "/gestao/administracao/cardapio", icone: "cardapio", titulo: "Cardápio" },
-  { to: "/gestao/administracao/cardapio-digital", icone: "link", titulo: "Cardápio digital" },
-  { to: "/gestao/administracao/estoque", icone: "estoque", titulo: "Estoque" },
-  { to: "/gestao/administracao/comandas-fisicas", icone: "fisicas", titulo: "Comandas físicas" },
-  { to: "/gestao/administracao/funcionamento", icone: "horario", titulo: "Horário de funcionamento" },
-  { to: "/gestao/administracao/pix", icone: "pix", titulo: "Pagamento Pix" },
-  { to: "/gestao/administracao/impressao", icone: "impressao", titulo: "Impressão" },
-  { to: "/gestao/administracao/identidade-visual", icone: "visual", titulo: "Identidade visual" },
+const GRUPOS = [
+  {
+    titulo: "Vendas",
+    blocos: [
+      { to: "/gestao/pedidos", icone: "pedido", titulo: "Lançar pedido" },
+      { to: "/gestao/administracao/comandas-abertas", icone: "abertas", titulo: "Comandas em aberto" },
+      { to: "/caixa", icone: "notinhas", titulo: "Notinhas de hoje" },
+      { to: "/gestao/administracao/historico", icone: "historico", titulo: "Histórico de pedidos" },
+      { to: "/gestao/administracao/relatorios", icone: "relatorios", titulo: "Relatórios" },
+      { to: "/gestao/administracao/caixinha", icone: "caixinha", titulo: "10% da casa" },
+      { to: "/gestao/administracao/fidelidade", icone: "fidelidade", titulo: "Fidelidade" },
+    ],
+  },
+  {
+    titulo: "Cardápio e estoque",
+    blocos: [
+      { to: "/gestao/administracao/cardapio", icone: "cardapio", titulo: "Cardápio" },
+      { to: "/gestao/administracao/cardapio-digital", icone: "link", titulo: "Cardápio digital" },
+      { to: "/gestao/administracao/estoque", icone: "estoque", titulo: "Estoque" },
+    ],
+  },
+  {
+    titulo: "Configurações",
+    blocos: [
+      { to: "/gestao/administracao/funcionamento", icone: "horario", titulo: "Horário de funcionamento" },
+      { to: "/gestao/administracao/comandas-fisicas", icone: "fisicas", titulo: "Comandas físicas" },
+      { to: "/gestao/administracao/pix", icone: "pix", titulo: "Pagamento Pix" },
+      { to: "/gestao/administracao/impressao", icone: "impressao", titulo: "Impressão" },
+      { to: "/gestao/administracao/identidade-visual", icone: "visual", titulo: "Identidade visual" },
+    ],
+  },
 ];
 
 function Icone({ nome }) {
@@ -63,16 +78,21 @@ export default function AdministracaoHome() {
           <h1>Gestão</h1>
           <p>Escolha o que deseja fazer.</p>
         </div>
-        <div className="gestao-grade">
-          {BLOCOS.map((b) => (
-            <Link key={b.to} to={b.to} className="gestao-bloco">
-              <span className="gestao-bloco-icone">
-                <Icone nome={b.icone} />
-              </span>
-              <span className="gestao-bloco-titulo">{b.titulo}</span>
-            </Link>
-          ))}
-        </div>
+        {GRUPOS.map((grupo) => (
+          <section key={grupo.titulo} className="gestao-grupo">
+            <h2>{grupo.titulo}</h2>
+            <div className="gestao-grade">
+              {grupo.blocos.map((b) => (
+                <Link key={b.to} to={b.to} className="gestao-bloco">
+                  <span className="gestao-bloco-icone">
+                    <Icone nome={b.icone} />
+                  </span>
+                  <span className="gestao-bloco-titulo">{b.titulo}</span>
+                </Link>
+              ))}
+            </div>
+          </section>
+        ))}
       </div>
     </AdminPinGate>
   );

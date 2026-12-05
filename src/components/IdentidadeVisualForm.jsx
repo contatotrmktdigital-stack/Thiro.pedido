@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { supabase } from "../lib/supabaseClient";
 import { DEFAULT_COR_PRIMARIA } from "../lib/theme";
+import CoresDoFundo from "./CoresDoFundo";
 import ConfirmButton from "./ConfirmButton";
 
 const MAX_FILE_SIZE = 3 * 1024 * 1024; // 3 MB
@@ -27,6 +28,9 @@ export default function IdentidadeVisualForm({ restaurant, onSaved }) {
   const [bgFile, setBgFile] = useState(null);
   const [bgPreview, setBgPreview] = useState(restaurant.background_url || "");
   const [corPrimaria, setCorPrimaria] = useState(restaurant.cor_primaria || DEFAULT_COR_PRIMARIA);
+  const [degrade, setDegrade] = useState({ cor1: restaurant.cor_degrade_1 || "", cor2: restaurant.cor_degrade_2 || "" });
+  // As colunas só vêm do banco depois do SQL 045; sem ele, o resto do formulário continua salvando.
+  const temDegrade = "cor_degrade_1" in restaurant;
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [successMsg, setSuccessMsg] = useState("");
@@ -61,6 +65,10 @@ export default function IdentidadeVisualForm({ restaurant, onSaved }) {
 
     try {
       const updates = { cor_primaria: corPrimaria };
+      if (temDegrade) {
+        updates.cor_degrade_1 = degrade.cor1 || null;
+        updates.cor_degrade_2 = degrade.cor2 || null;
+      }
 
       if (logoFile) {
         updates.logo_url = await uploadImagem(restaurant.id, "logo", logoFile);
@@ -167,10 +175,13 @@ export default function IdentidadeVisualForm({ restaurant, onSaved }) {
         </div>
       </div>
 
+      <CoresDoFundo corPrimaria={corPrimaria} valor={degrade} onChange={setDegrade} disponivel={temDegrade} />
+
       <div className="field">
         <label>Imagem de fundo</label>
         <p style={{ color: "var(--color-text-muted)", fontSize: "0.85rem", marginTop: -4 }}>
-          Aparece de fundo nas telas do restaurante (foto do estabelecimento, textura da marca).
+          Aparece de fundo nas telas do restaurante (foto do estabelecimento, textura da marca), no lugar
+          do degradê.
         </p>
         {bgPreview && (
           <div

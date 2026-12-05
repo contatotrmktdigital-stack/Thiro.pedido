@@ -37,6 +37,7 @@ import AbrirComandaPorQR from "./pages/garcom/AbrirComandaPorQR";
 import FechamentoCaixa from "./pages/caixa/FechamentoCaixa";
 
 import "./App.css";
+import "./equipe.css";
 
 export default function App() {
   return (

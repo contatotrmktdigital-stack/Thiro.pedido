@@ -7,7 +7,7 @@ import DiaDoRelatorio from "../../components/DiaDoRelatorio";
 import { diasParaEscolher, gravarDiaDoRelatorio } from "../../lib/funcionamento";
 import Notinha from "../../components/Notinha";
 import PixQrCode from "../../components/PixQrCode";
-import { emojiDaCategoria } from "../../lib/categoriaEmoji";
+import ValorAnimado from "../../components/ValorAnimado";
 import { useOrigem } from "../../lib/origem";
 import { calcularFechamento } from "../../lib/fechamento";
 import VisitaFidelidade from "../../components/VisitaFidelidade";
@@ -563,7 +563,9 @@ export default function ComandaGarcom() {
         {comanda.status === "aberta" && (
           <div className="comanda-total-topo">
             <span>Total</span>
-            <strong>{formatMoeda(subtotal)}</strong>
+            <strong>
+              <ValorAnimado valor={subtotal} />
+            </strong>
           </div>
         )}
         {comanda.tipo === "mesa" && (
@@ -633,7 +635,7 @@ export default function ComandaGarcom() {
         {itens.length === 0 ? (
           <p style={{ color: "var(--color-text-muted)" }}>Nenhum item lançado ainda.</p>
         ) : (
-          <table className="table-list">
+          <table className="table-list itens-tabela">
             <thead>
               <tr>
                 <th>Item</th>
@@ -743,7 +745,7 @@ export default function ComandaGarcom() {
 
         {comanda.status === "aberta" && (
           <p style={{ textAlign: "right", fontWeight: 700, fontSize: "1.1rem", marginTop: 12 }}>
-            Total: {formatMoeda(subtotal)}
+            Total: <ValorAnimado valor={subtotal} />
           </p>
         )}
       </div>
@@ -871,13 +873,12 @@ export default function ComandaGarcom() {
                     {encontrados.map((produto) => (
                       <button
                         key={produto.id}
-                        className="btn-secondary"
+                        className="btn-secondary produto-botao"
                         onClick={() => handleAddProduto(produto)}
                         style={{ width: "100%", textAlign: "left", padding: "12px 14px" }}
                       >
                         <strong>{produto.nome}</strong>
-                        <br />
-                        <span style={{ fontSize: "0.85rem", color: "var(--color-text-muted)" }}>
+                        <span className="produto-preco">
                           {Number(produto.preco).toLocaleString("pt-BR", {
                             style: "currency",
                             currency: "BRL",
@@ -900,7 +901,6 @@ export default function ComandaGarcom() {
                         className={`categoria-sidebar-item${categoriaSelecionada === categoria.id ? " ativa" : ""}`}
                         onClick={() => setCategoriaSelecionada(categoria.id)}
                       >
-                        <span className="categoria-emoji">{emojiDaCategoria(categoria.nome)}</span>
                         <span>{categoria.nome}</span>
                         <span className="categoria-contagem">{quantidade} {quantidade === 1 ? "item" : "itens"}</span>
                       </button>
@@ -918,13 +918,12 @@ export default function ComandaGarcom() {
                         .map((produto) => (
                           <button
                             key={produto.id}
-                            className="btn-secondary"
+                            className="btn-secondary produto-botao"
                             onClick={() => handleAddProduto(produto)}
                             style={{ width: "100%", textAlign: "left", padding: "12px 14px" }}
                           >
                             <strong>{produto.nome}</strong>
-                            <br />
-                            <span style={{ fontSize: "0.85rem", color: "var(--color-text-muted)" }}>
+                            <span className="produto-preco">
                               {Number(produto.preco).toLocaleString("pt-BR", {
                                 style: "currency",
                                 currency: "BRL",
@@ -1354,7 +1353,9 @@ export default function ComandaGarcom() {
             ) : (
               <>
                 <span>Total da comanda</span>
-                <strong>{formatMoeda(subtotal)}</strong>
+                <strong>
+                  <ValorAnimado valor={subtotal} />
+                </strong>
               </>
             )}
           </div>

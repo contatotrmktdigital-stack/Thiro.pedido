@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { supabase } from "../../lib/supabaseClient";
+import { buscarRestaurante } from "../../lib/restaurante";
 import IdentidadeVisualForm from "../../components/IdentidadeVisualForm";
 
 export default function SuperAdminRestauranteVisual() {
@@ -12,11 +12,7 @@ export default function SuperAdminRestauranteVisual() {
   const loadRestaurant = async () => {
     setLoading(true);
     setError("");
-    const { data, error: fetchError } = await supabase
-      .from("restaurants")
-      .select("id, name, logo_url, cor_primaria, background_url")
-      .eq("id", restaurantId)
-      .single();
+    const { data, error: fetchError } = await buscarRestaurante(restaurantId, "id, name, logo_url, cor_primaria, background_url");
 
     if (fetchError) setError(fetchError.message);
     else setRestaurant(data);

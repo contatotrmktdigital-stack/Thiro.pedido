@@ -1,3 +1,5 @@
+import Icone from "./Icone";
+
 const LABEL_PAGAMENTO = {
   dinheiro: "Dinheiro",
   debito: "Cartão de débito",
@@ -28,6 +30,7 @@ export default function Notinha({ restaurantName, comanda, itens, pagamentos }) 
 
   return (
     <div
+      className="notinha"
       style={{
         background: "var(--color-surface)",
         borderRadius: 16,
@@ -39,7 +42,7 @@ export default function Notinha({ restaurantName, comanda, itens, pagamentos }) 
     >
       <div
         style={{
-          background: "linear-gradient(90deg, var(--color-blue-900), var(--color-blue-700))",
+          background: "var(--color-blue-900)",
           color: "white",
           padding: "22px 24px 18px",
           textAlign: "center",
@@ -54,12 +57,10 @@ export default function Notinha({ restaurantName, comanda, itens, pagamentos }) 
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
-            fontWeight: 800,
-            fontSize: "1.1rem",
             margin: "0 auto 10px",
           }}
         >
-          ✓
+          <Icone nome="confere" tamanho={24} />
         </div>
         <p style={{ margin: 0, fontWeight: 700, fontSize: "1.1rem" }}>{restaurantName || "Thiro.pedido"}</p>
         <p style={{ margin: "4px 0 0", fontSize: "0.85rem", opacity: 0.85 }}>{atendimento}</p>
@@ -200,7 +201,7 @@ export default function Notinha({ restaurantName, comanda, itens, pagamentos }) 
           color: "var(--color-text-muted)",
         }}
       >
-        Obrigado pela preferência! 🍔
+        Obrigado pela preferência!
       </p>
     </div>
   );

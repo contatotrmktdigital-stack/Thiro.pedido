@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { useRadio } from "../../context/RadioContext";
 import { usePushToTalk } from "../../lib/usePushToTalk";
+import Icone from "../../components/Icone";
+import Equalizador from "../../components/Equalizador";
 
 const CHAVE_AVISO = "thiro-radio-aviso-visto";
 const NOME_AREA = { garcom: "Garçom", cozinha: "Cozinha", gestao: "Gestão" };
@@ -101,7 +103,7 @@ export default function RadioHome() {
         <>
           {r.audioBloqueado && (
             <button className="radio-som" onClick={r.tocarParaAtivarSom}>
-              🔈 Toque aqui para ativar o som
+              <Icone nome="volume" /> Toque aqui para ativar o som
             </button>
           )}
 
@@ -120,6 +122,7 @@ export default function RadioHome() {
             onLostPointerCapture={parar}
             onContextMenu={(e) => e.preventDefault()}
           >
+            {r.falando ? <Equalizador /> : <Icone nome="microfone" tamanho={44} />}
             {r.falando ? "Falando..." : r.conectado ? "Segure para falar" : "Aguarde..."}
             <small>{r.conectado ? "ou segure a barra de espaço" : ""}</small>
           </button>
@@ -136,7 +139,11 @@ export default function RadioHome() {
                       {NOME_AREA[p.area] || p.nome}
                       {p.eu ? " (você)" : ""}
                     </span>
-                    {p.falando && <strong>🎙 falando</strong>}
+                    {p.falando && (
+                      <strong>
+                        <Equalizador /> falando
+                      </strong>
+                    )}
                   </li>
                 ))}
               </ul>

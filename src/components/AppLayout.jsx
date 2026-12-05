@@ -2,8 +2,10 @@ import { useEffect } from "react";
 import { Outlet, Link, NavLink, useLocation } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { roleLabel } from "./ProtectedRoute";
-import { buildRestaurantThemeVars } from "../lib/theme";
+import { buildStaffThemeVars } from "../lib/theme";
+import { corValida, DEGRADE_2_PADRAO } from "../lib/cores";
 import SinoChamados from "./SinoChamados";
+import Icone from "./Icone";
 import { RadioProvider, useRadio } from "../context/RadioContext";
 
 // O login do restaurante (papel "gestao") entra numa área por vez: Garçom, Cozinha ou Gestão.
@@ -23,7 +25,7 @@ function AvisoSomRadio() {
   if (!conectado || !audioBloqueado) return null;
   return (
     <button type="button" className="radio-som-barra" onClick={tocarParaAtivarSom}>
-      🔈 Toque aqui para ativar o som do rádio
+      <Icone nome="volume" /> Toque aqui para ativar o som do rádio
     </button>
   );
 }
@@ -36,6 +38,19 @@ function ChipRadio({ ativa }) {
       {conectado && <span className={`radio-ponto${falando ? " falando" : ""}`} aria-label="rádio ligado" />}
     </NavLink>
   );
+}
+
+const FONTES =
+  "https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@400;500;600;700&display=swap";
+
+// As fontes só são baixadas nas telas da equipe; se faltar internet, usa a fonte do aparelho.
+function carregarFontes() {
+  if (document.getElementById("fontes-equipe")) return;
+  const link = document.createElement("link");
+  link.id = "fontes-equipe";
+  link.rel = "stylesheet";
+  link.href = FONTES;
+  document.head.appendChild(link);
 }
 
 export default function AppLayout() {
@@ -56,6 +71,16 @@ function LayoutInterno() {
   const area = areaAtual(pathname);
   const loginUnico = profile?.role === "gestao";
 
+  useEffect(carregarFontes, []);
+
+  // Telas da equipe em fundo escuro (inclusive a sobra ao puxar a página no celular).
+  useEffect(() => {
+    document.body.style.background = "#080b12";
+    return () => {
+      document.body.style.background = "";
+    };
+  }, []);
+
   useEffect(() => {
     document.title = restaurant?.name || "Thiro.pedido";
     const iconLink = document.querySelector('link[rel="icon"]');
@@ -68,10 +93,15 @@ function LayoutInterno() {
     };
   }, [restaurant?.name, restaurant?.logo_url]);
 
-  const themeVars = restaurant?.cor_primaria ? buildRestaurantThemeVars(restaurant.cor_primaria) : null;
-  const shellStyle = { ...themeVars };
+  const themeVars = buildStaffThemeVars(restaurant?.cor_primaria);
+  const shellStyle = {
+    ...themeVars,
+    "--degrade-1": corValida(restaurant?.cor_degrade_1) || themeVars["--color-blue-600"],
+    "--degrade-2": corValida(restaurant?.cor_degrade_2) || DEGRADE_2_PADRAO,
+  };
   if (restaurant?.background_url) {
-    shellStyle.backgroundImage = `linear-gradient(rgba(244,246,251,0.92), rgba(244,246,251,0.92)), url(${restaurant.background_url})`;
+    const veu = "rgba(8,11,18,0.93)";
+    shellStyle.backgroundImage = `linear-gradient(${veu}, ${veu}), url(${restaurant.background_url})`;
     shellStyle.backgroundSize = "cover";
     shellStyle.backgroundPosition = "center";
     shellStyle.backgroundAttachment = "fixed";
@@ -92,7 +122,7 @@ function LayoutInterno() {
   );
 
   return (
-    <div className="app-shell" style={shellStyle}>
+    <div className="app-shell equipe" style={shellStyle}>
       <header className="topbar">
         {loginUnico ? (
           <Link to="/gestao" className="brand" style={{ textDecoration: "none", color: "inherit" }}>
@@ -111,7 +141,7 @@ function LayoutInterno() {
         </div>
       </header>
 
-      {loginUnico && (
+      {loginUnico && pathname !== "/gestao" && (
         <nav className="area-nav" aria-label="Áreas do restaurante">
           <NavLink to="/garcom" className={`area-chip${area === "garcom" ? " ativa" : ""}`}>
             Garçom

@@ -3,6 +3,7 @@ import { useAuth } from "../context/AuthContext";
 import { useImpressaoConfig } from "../lib/impressao/useImpressaoConfig";
 import { montarConta } from "../lib/impressao/cupom";
 import { imprimirCupom } from "../lib/impressao/imprimir";
+import Icone from "./Icone";
 
 // "Imprimir conta" na impressora térmica configurada em Gestão › Impressão.
 // Só aparece se o restaurante deixou ligada a opção de imprimir a conta do cliente.
@@ -30,7 +31,7 @@ export default function BotaoImprimirConta({ comanda, itens, pagamentos, style }
       onClick={imprimir}
       style={{ width: "auto", padding: "8px 16px", ...style }}
     >
-      {imprimindo ? "Imprimindo..." : "🖨 Imprimir conta"}
+      <Icone nome="impressora" /> {imprimindo ? "Imprimindo..." : "Imprimir conta"}
     </button>
   );
 }

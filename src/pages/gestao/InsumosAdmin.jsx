@@ -4,6 +4,7 @@ import { supabase } from "../../lib/supabaseClient";
 import { useAuth } from "../../context/AuthContext";
 import AdminPinGate from "./AdminPinGate";
 import ConfirmButton from "../../components/ConfirmButton";
+import Icone from "../../components/Icone";
 
 const emptyForm = { nome: "", unidade: "un", quantidadeEstoque: "", estoqueMinimo: "" };
 
@@ -203,7 +204,12 @@ function InsumosContent() {
                           }}
                         >
                           {insumo.quantidade_estoque} {insumo.unidade}
-                          {(negativo || abaixoDoMinimo) && " ⚠"}
+                          {(negativo || abaixoDoMinimo) && (
+                            <span title="Estoque baixo" aria-label="estoque baixo">
+                              {" "}
+                              <Icone nome="alerta" tamanho={15} />
+                            </span>
+                          )}
                         </span>
                       )}
                     </td>

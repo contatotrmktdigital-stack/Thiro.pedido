@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useState, useCallback } from "react";
 import { supabase } from "../lib/supabaseClient";
+import { buscarRestaurante } from "../lib/restaurante";
 
 const AuthContext = createContext(null);
 
@@ -32,13 +33,10 @@ export function AuthProvider({ children }) {
     setProfile(profileData);
 
     if (profileData?.restaurant_id) {
-      const { data: restaurantData, error: restaurantError } = await supabase
-        .from("restaurants")
-        .select(
-          "id, name, slug, active, admin_pin_hash, logo_url, cor_primaria, background_url, chave_pix, pix_cidade"
-        )
-        .eq("id", profileData.restaurant_id)
-        .single();
+      const { data: restaurantData, error: restaurantError } = await buscarRestaurante(
+        profileData.restaurant_id,
+        "id, name, slug, active, admin_pin_hash, logo_url, cor_primaria, background_url, chave_pix, pix_cidade"
+      );
 
       if (!restaurantError) {
         setRestaurant(restaurantData);
