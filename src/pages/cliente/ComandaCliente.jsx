@@ -1,19 +1,30 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { supabase } from "../../lib/supabaseClient";
-import { buildRestaurantThemeVars } from "../../lib/theme";
+import { buildRestaurantThemeVars, buildStaffThemeVars, textoSobre, DEFAULT_COR_PRIMARIA } from "../../lib/theme";
+import { corValida, DEGRADE_2_PADRAO } from "../../lib/cores";
+import { carregarFontes } from "../../lib/fontes";
+import ValorAnimado from "../../components/ValorAnimado";
 import { calcularFechamento } from "../../lib/fechamento";
 import FidelidadeCliente from "./FidelidadeCliente";
 import "./ComandaCliente.css";
 
 const INTERVALO_ATUALIZACAO_MS = 15000;
 
-const LABEL_STATUS = {
-  pendente: "Recebido",
-  preparo: "Em preparo",
-  pronto: "Entregue",
-  entregue: "Entregue",
-};
+// Nome que o cliente lê em cada situação do pedido.
+const ETAPA = { pendente: "Recebido", preparo: "Em preparo", pronto: "Entregue", entregue: "Entregue" };
+
+// Cor principal nos botões e as duas cores do degradê no topo.
+function temaDoCliente(restaurante) {
+  const base = buildRestaurantThemeVars(restaurante.cor_primaria || DEFAULT_COR_PRIMARIA) || {};
+  const claro = buildStaffThemeVars(restaurante.cor_primaria)["--color-blue-600"];
+  return {
+    ...base,
+    "--cc-sobre": textoSobre(base["--color-blue-700"] || DEFAULT_COR_PRIMARIA),
+    "--degrade-1": corValida(restaurante.cor_degrade_1) || claro,
+    "--degrade-2": corValida(restaurante.cor_degrade_2) || DEGRADE_2_PADRAO,
+  };
+}
 
 function formatMoeda(valor) {
   return Number(valor || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
@@ -67,6 +78,8 @@ export default function ComandaCliente() {
     }
     await carregar();
   };
+
+  useEffect(carregarFontes, []);
 
   useEffect(() => {
     carregar();
@@ -152,7 +165,7 @@ export default function ComandaCliente() {
   }
 
   const { restaurante, comanda, itens } = dados;
-  const temaCss = restaurante.cor_primaria ? buildRestaurantThemeVars(restaurante.cor_primaria) : {};
+  const temaCss = temaDoCliente(restaurante);
   const subtotal = (itens || []).reduce((s, i) => s + Number(i.preco) * i.quantidade, 0);
   const fechamento = calcularFechamento({
     subtotal,
@@ -166,6 +179,7 @@ export default function ComandaCliente() {
   const contaPendente = (dados.chamados || []).includes("conta");
   const primeiroNome = (comanda?.cliente_nome || "").trim().split(/\s+/)[0];
   const saudacao = primeiroNome ? `Olá, ${primeiroNome}!` : "Olá, seja bem-vindo!";
+  const quantidade = (itens || []).reduce((s, i) => s + Number(i.quantidade), 0);
 
   return (
     <div className="cc" style={temaCss}>
@@ -203,16 +217,39 @@ export default function ComandaCliente() {
           )}
           <div>
             <strong>{restaurante.nome}</strong>
-            <span>Comanda {dados.comanda_fisica}</span>
+            <span>
+              Comanda {dados.comanda_fisica}
+              {comanda?.mesa ? ` · Mesa ${comanda.mesa}` : ""}
+            </span>
           </div>
         </div>
-      </header>
-
-      <main className="cc-main">
         <div className="cc-saudacao">
           <h1>{saudacao}</h1>
           <p>Bem-vindo ao {restaurante.nome}. Acompanhe sua comanda por aqui.</p>
         </div>
+      </header>
+
+      <main className="cc-main">
+        {temConsumo ? (
+          <div className="cc-card cc-destaque">
+            <span>Total até agora</span>
+            <strong>
+              <ValorAnimado valor={fechamento.total} />
+            </strong>
+            <small>
+              {quantidade === 1 ? "1 item" : `${quantidade} itens`} · valor parcial
+            </small>
+          </div>
+        ) : (
+          <div className="cc-card cc-vazio-card cc-destaque">
+            <h2>{comanda ? "Nada pedido ainda" : "Comanda livre"}</h2>
+            <p>
+              {comanda
+                ? "Quando o garçom lançar seus pedidos, eles aparecem aqui."
+                : "Não há consumo nessa comanda no momento. Assim que for aberta, você acompanha tudo por aqui."}
+            </p>
+          </div>
+        )}
 
         {temCardapio && (
           <a
@@ -254,83 +291,72 @@ export default function ComandaCliente() {
           </p>
         )}
 
-        <>
-            <FidelidadeCliente
-              comandaFisicaId={comandaFisicaId}
-              restaurante={restaurante}
-              comanda={comanda}
-              fidelidade={dados.fidelidade}
-              aoAtualizar={carregar}
-            />
+        <FidelidadeCliente
+          comandaFisicaId={comandaFisicaId}
+          restaurante={restaurante}
+          comanda={comanda}
+          fidelidade={dados.fidelidade}
+          aoAtualizar={carregar}
+        />
 
-            {!comanda || itens.length === 0 ? (
-              <div className="cc-card cc-vazio-card">
-                <h2>{comanda ? "Nada pedido ainda" : "Comanda livre"}</h2>
-                <p>
-                  {comanda
-                    ? "Quando o garçom lançar seus pedidos, eles aparecem aqui."
-                    : "Não há consumo nessa comanda no momento. Assim que for aberta, você acompanha tudo por aqui."}
-                </p>
-              </div>
-            ) : (
-              <div className="cc-card">
-                <div className="cc-topo-comanda">
-                  <h2>{comanda.mesa ? `Mesa ${comanda.mesa}` : "Sua comanda"}</h2>
-                  <span>Comanda {dados.comanda_fisica}</span>
-                </div>
-                <ul className="cc-itens">
-                  {itens.map((item, i) => (
-                    <li key={`${item.nome}-${i}`}>
-                      <div className="cc-item-info">
-                        <strong>
-                          {item.quantidade}x {item.nome}
-                        </strong>
-                        {item.observacao && <small>Obs: {item.observacao}</small>}
-                        <span className={`cc-status ${item.status}`}>
-                          {LABEL_STATUS[item.status] || item.status}
-                        </span>
-                      </div>
-                      <span className="cc-item-valor">{formatMoeda(item.preco * item.quantidade)}</span>
-                    </li>
-                  ))}
-                </ul>
-                <div className="cc-totais">
-                  <div>
-                    <span>Total da compra</span>
-                    <span>{formatMoeda(fechamento.subtotal)}</span>
+        {temConsumo && (
+          <div className="cc-card">
+            <div className="cc-topo-comanda">
+              <h2>Seus pedidos</h2>
+              <span>{comanda.mesa ? `Mesa ${comanda.mesa}` : `Comanda ${dados.comanda_fisica}`}</span>
+            </div>
+            <ul className="cc-itens">
+              {itens.map((item, i) => (
+                <li key={`${item.nome}-${i}`} className={item.status}>
+                  <div className="cc-item-linha">
+                    <strong>
+                      {item.quantidade}x {item.nome}
+                    </strong>
+                    <span className="cc-item-valor">{formatMoeda(item.preco * item.quantidade)}</span>
                   </div>
-                  {fechamento.desconto > 0 && (
-                    <div>
-                      <span>Desconto de fidelidade ({Number(comanda.desconto_pct)}%)</span>
-                      <span>−{formatMoeda(fechamento.desconto)}</span>
-                    </div>
-                  )}
-                  {fechamento.dezPorCento > 0 && (
-                    <div>
-                      <span>10% da casa</span>
-                      <span>+{formatMoeda(fechamento.dezPorCento)}</span>
-                    </div>
-                  )}
-                  <div className="cc-total">
-                    <span>Total a ser pago</span>
-                    <strong>{formatMoeda(fechamento.total)}</strong>
-                  </div>
-                </div>
-                <p className="cc-nota">
-                  Valor parcial: pode mudar se novos itens forem pedidos. O fechamento é feito pelo
-                  garçom.
-                </p>
+                  {item.observacao && <small>Obs: {item.observacao}</small>}
+                  <span className="cc-status">{ETAPA[item.status] || item.status}</span>
+                  <span className="cc-barra" aria-hidden="true">
+                    <i />
+                  </span>
+                </li>
+              ))}
+            </ul>
+            <div className="cc-totais">
+              <div>
+                <span>Total da compra</span>
+                <span>{formatMoeda(fechamento.subtotal)}</span>
               </div>
-            )}
-
-            <p className="cc-atualiza">
-              Atualiza sozinha
-              {atualizadoEm ? ` · última vez às ${atualizadoEm}` : ""}{" "}
-              <button type="button" onClick={carregar}>
-                Atualizar agora
-              </button>
+              {fechamento.desconto > 0 && (
+                <div>
+                  <span>Desconto de fidelidade ({Number(comanda.desconto_pct)}%)</span>
+                  <span>−{formatMoeda(fechamento.desconto)}</span>
+                </div>
+              )}
+              {fechamento.dezPorCento > 0 && (
+                <div>
+                  <span>10% da casa</span>
+                  <span>+{formatMoeda(fechamento.dezPorCento)}</span>
+                </div>
+              )}
+              <div className="cc-total">
+                <span>Total a ser pago</span>
+                <strong>{formatMoeda(fechamento.total)}</strong>
+              </div>
+            </div>
+            <p className="cc-nota">
+              Valor parcial: pode mudar se novos itens forem pedidos. O fechamento é feito pelo garçom.
             </p>
-        </>
+          </div>
+        )}
+
+        <p className="cc-atualiza">
+          Atualiza sozinha
+          {atualizadoEm ? ` · última vez às ${atualizadoEm}` : ""}{" "}
+          <button type="button" onClick={carregar}>
+            Atualizar agora
+          </button>
+        </p>
       </main>
 
       <footer className="cc-rodape">

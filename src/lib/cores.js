@@ -1,4 +1,4 @@
-// Cores do degradê das telas da equipe (cada restaurante pode escolher as suas).
+// Cores do degradê das telas da equipe e do topo da tela do cliente (cada restaurante pode escolher as suas).
 export const DEGRADE_2_PADRAO = "#12d6c4";
 
 export const corValida = (valor) => (/^#[0-9a-f]{6}$/i.test(valor || "") ? valor : null);

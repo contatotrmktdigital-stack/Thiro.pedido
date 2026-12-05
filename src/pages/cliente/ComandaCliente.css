@@ -1,13 +1,18 @@
-/* Página pública do cliente (QR da comanda). Usa a cor do restaurante via --color-blue-*. */
+/* Página pública do cliente (QR da comanda): clara, com o topo em degradê nas cores do restaurante. */
 .cc {
-  --cc-bg: #f4f6fb;
+  --cc-bg: #f3f5f9;
   --cc-card: #ffffff;
-  --cc-text: #1a1a2e;
-  --cc-muted: #5b6472;
-  --cc-border: #e2e6ee;
+  --cc-text: #10141a;
+  --cc-muted: #5a6473;
+  --cc-border: #dfe3ea;
+  --cc-fundo-topo: #0b1020;
   --cc-cor: var(--color-blue-700, #1d4ed8);
   --cc-cor-escura: var(--color-blue-900, #0b2559);
   --cc-cor-clara: var(--color-blue-100, #dbe6ff);
+  --cc-azul: #1d6fe0;
+  --cc-amarelo: #e0a000;
+  --cc-verde: #1f9d57;
+  --cc-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
 
   min-height: 100dvh;
   width: 100%;
@@ -15,7 +20,8 @@
   flex-direction: column;
   background: var(--cc-bg);
   color: var(--cc-text);
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color-scheme: light;
+  font-family: "Space Grotesk", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   line-height: 1.45;
 }
 
@@ -29,37 +35,52 @@
   margin: 0;
 }
 
+/* Fundo escuro com grade e duas luzes: topo, boas-vindas e telas de espera */
+.cc-topo,
+.cc-centro,
+.cc-boasvindas {
+  background-color: var(--cc-fundo-topo);
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+    radial-gradient(34rem 22rem at 0% 0%, color-mix(in srgb, var(--degrade-1, #426de6) 62%, transparent), transparent 70%),
+    radial-gradient(30rem 20rem at 100% 100%, color-mix(in srgb, var(--degrade-2, #12d6c4) 44%, transparent), transparent 70%);
+  background-size: 32px 32px, 32px 32px, 100% 100%, 100% 100%;
+  color: #ffffff;
+}
+
 .cc-centro {
   align-items: center;
   justify-content: center;
   padding: 1.5rem;
   text-align: center;
-  color: var(--cc-muted);
 }
 
 .cc-topo {
-  padding: 1rem clamp(1rem, 4vw, 2rem);
-  background: linear-gradient(90deg, var(--cc-cor-escura), var(--cc-cor));
-  color: #fff;
+  padding: 1.1rem clamp(1rem, 4vw, 2rem) 3.4rem;
+}
+
+.cc-marca,
+.cc-saudacao {
+  max-width: 40rem;
+  margin: 0 auto;
 }
 
 .cc-marca {
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  max-width: 44rem;
-  margin: 0 auto;
 }
 
 .cc-marca strong {
   display: block;
-  font-size: 1.15rem;
+  font-size: 1.1rem;
 }
 
 .cc-marca div > span {
   display: block;
+  color: #c4cbd8;
   font-size: 0.85rem;
-  opacity: 0.85;
 }
 
 .cc-logo {
@@ -75,25 +96,70 @@
   align-items: center;
   justify-content: center;
   color: var(--cc-cor);
-  font-weight: 900;
+  font-weight: 700;
   font-size: 1.3rem;
-  opacity: 1 !important;
+}
+
+.cc-saudacao {
+  margin-top: 1.4rem;
+}
+
+.cc-saudacao h1 {
+  color: #ffffff;
+  font-size: 1.75rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.cc-saudacao p {
+  margin-top: 0.15rem;
+  color: #c4cbd8;
 }
 
 .cc-main {
+  position: relative;
   flex: 1;
   width: 100%;
   max-width: 44rem;
-  margin: 0 auto;
-  padding: 1rem clamp(1rem, 4vw, 2rem);
+  margin: -2.2rem auto 0;
+  padding: 0 clamp(1rem, 4vw, 2rem) 0.5rem;
 }
 
 .cc-card {
+  margin-bottom: 0.9rem;
   padding: 1.1rem 1.2rem;
   border: 1px solid var(--cc-border);
-  border-radius: 1rem;
+  border-radius: 0.95rem;
   background: var(--cc-card);
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+  color: var(--cc-text);
+  box-shadow: 0 2px 10px rgba(16, 20, 26, 0.04);
+}
+
+/* Primeiro cartão, que sobe por cima do topo */
+.cc-destaque {
+  text-align: center;
+  box-shadow: 0 14px 34px rgba(16, 20, 26, 0.12);
+  animation: cc-chegar 0.45s ease-out backwards;
+}
+
+.cc-destaque > span {
+  display: block;
+  color: var(--cc-muted);
+  font-size: 0.85rem;
+}
+
+.cc-destaque > strong {
+  display: block;
+  font-family: var(--cc-mono);
+  font-size: clamp(2.2rem, 11vw, 3rem);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 1.2;
+}
+
+.cc-destaque > small {
+  color: var(--cc-muted);
+  font-size: 0.82rem;
 }
 
 .cc-erro,
@@ -101,10 +167,14 @@
   text-align: center;
 }
 
+.cc-erro {
+  max-width: 24rem;
+}
+
 .cc-erro h1,
 .cc-vazio-card h2 {
-  font-size: 1.25rem;
   margin-bottom: 0.4rem;
+  font-size: 1.25rem;
 }
 
 .cc-erro p,
@@ -117,11 +187,11 @@
   align-items: baseline;
   justify-content: space-between;
   gap: 0.5rem;
-  margin-bottom: 0.4rem;
+  margin-bottom: 0.3rem;
 }
 
 .cc-topo-comanda h2 {
-  font-size: 1.2rem;
+  font-size: 1.15rem;
 }
 
 .cc-topo-comanda span {
@@ -129,59 +199,89 @@
   font-size: 0.85rem;
 }
 
+/* ---------- Pedidos, cada um com a barra da situação ---------- */
 .cc-itens {
   list-style: none;
   padding: 0;
 }
 
 .cc-itens li {
+  --cc-etapa: var(--cc-azul);
+  --cc-andou: 33%;
+  --cc-etapa-texto: #1459bd;
   display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 0.75rem;
+  flex-direction: column;
+  gap: 0.2rem;
   padding: 0.75rem 0;
   border-top: 1px solid var(--cc-border);
 }
 
-.cc-item-info {
-  display: flex;
-  flex-direction: column;
-  gap: 0.2rem;
-  min-width: 0;
+.cc-itens li:first-child {
+  border-top: none;
 }
 
-.cc-item-info small {
+.cc-itens li.preparo {
+  --cc-etapa: var(--cc-amarelo);
+  --cc-andou: 66%;
+  --cc-etapa-texto: #8a5a00;
+}
+
+.cc-itens li.pronto,
+.cc-itens li.entregue {
+  --cc-etapa: var(--cc-verde);
+  --cc-andou: 100%;
+  --cc-etapa-texto: #1c7a3c;
+}
+
+.cc-item-linha {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.cc-item-linha strong {
+  min-width: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.cc-item-valor {
+  font-family: var(--cc-mono);
+  font-weight: 700;
+  font-size: 0.95rem;
+  white-space: nowrap;
+}
+
+.cc-itens small {
   color: #b42318;
   font-weight: 600;
 }
 
-.cc-item-valor {
-  font-weight: 700;
-  white-space: nowrap;
-}
-
 .cc-status {
-  align-self: flex-start;
-  padding: 0.1rem 0.6rem;
-  border-radius: 999px;
-  font-size: 0.75rem;
-  font-weight: 700;
+  color: var(--cc-etapa-texto);
+  font-size: 0.8rem;
+  font-weight: 600;
 }
 
-.cc-status.pendente {
-  background: #fde8e8;
-  color: #b42318;
+.cc-barra {
+  display: block;
+  height: 5px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: #e8ebf1;
 }
 
-.cc-status.preparo {
-  background: #fdf0d3;
-  color: #8a5a00;
+.cc-barra i {
+  display: block;
+  width: var(--cc-andou);
+  height: 100%;
+  border-radius: 3px;
+  background: var(--cc-etapa);
+  transition: width 0.6s ease, background-color 0.6s ease;
 }
 
-.cc-status.pronto,
-.cc-status.entregue {
-  background: #e3f6e8;
-  color: #1c7a3c;
+.cc-itens li.preparo .cc-barra i {
+  animation: cc-pulso 1.6s ease-in-out infinite;
 }
 
 .cc-totais {
@@ -196,17 +296,20 @@
 .cc-totais div {
   display: flex;
   justify-content: space-between;
+  gap: 0.75rem;
   color: var(--cc-muted);
 }
 
-.cc-total {
-  color: var(--cc-text) !important;
+.cc-totais .cc-total {
   align-items: baseline;
+  color: var(--cc-text);
+  font-weight: 600;
 }
 
 .cc-total strong {
-  font-size: 1.6rem;
   color: var(--cc-cor-escura);
+  font-family: var(--cc-mono);
+  font-size: 1.45rem;
 }
 
 .cc-nota {
@@ -216,7 +319,7 @@
 }
 
 .cc-atualiza {
-  margin-top: 0.9rem;
+  margin-top: 0.4rem;
   color: var(--cc-muted);
   font-size: 0.8rem;
   text-align: center;
@@ -226,21 +329,97 @@
   padding: 0;
   border: none;
   background: none;
-  color: var(--cc-cor);
+  color: var(--cc-cor-escura);
   font: inherit;
   font-weight: 700;
   text-decoration: underline;
   cursor: pointer;
 }
 
+/* ---------- Botões ---------- */
 .cc-botao {
   display: inline-block;
-  padding: 0.9rem 1.6rem;
-  border-radius: 0.8rem;
+  padding: 0.85rem 1.5rem;
+  border: none;
+  border-radius: 0.75rem;
   background: var(--cc-cor);
-  color: #fff;
-  font-weight: 800;
+  color: var(--cc-sobre, #fff);
+  font: inherit;
+  font-weight: 700;
   text-decoration: none;
+  cursor: pointer;
+  transition: transform 0.08s ease, filter 0.15s ease;
+}
+
+.cc-botao:hover {
+  filter: brightness(1.1);
+}
+
+.cc-botao:active,
+.cc-acao:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.cc-botao:disabled {
+  opacity: 0.7;
+  cursor: default;
+}
+
+.cc-botao-grande {
+  display: block;
+  margin-bottom: 0.7rem;
+  padding: 1.05rem 1rem;
+  font-size: 1.15rem;
+  text-align: center;
+  box-shadow: 0 8px 20px color-mix(in srgb, var(--cc-cor) 30%, transparent);
+}
+
+/* ---------- Chamar garçom / pedir a conta ---------- */
+.cc-acoes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(9rem, 100%), 1fr));
+  gap: 0.7rem;
+  margin-bottom: 0.9rem;
+}
+
+.cc-acao {
+  padding: 1rem 0.6rem;
+  border: 1px solid #c9d0dc;
+  border-radius: 0.75rem;
+  background: var(--cc-card);
+  color: var(--cc-text);
+  font: inherit;
+  font-size: 1.02rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.08s ease, border-color 0.15s ease;
+}
+
+.cc-acao:hover:not(:disabled) {
+  border-color: var(--cc-cor);
+}
+
+.cc-acao:disabled {
+  border-color: #b7e2c6;
+  background: #e8f7ee;
+  color: #1c7a3c;
+  cursor: default;
+}
+
+.cc-aviso {
+  margin: -0.2rem 0 0.9rem;
+  padding: 0.7rem 0.9rem;
+  border-radius: 0.75rem;
+  background: #e3f6e8;
+  color: #1c7a3c;
+  font-size: 0.92rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+.cc-aviso.erro {
+  background: #fde8e8;
+  color: #b42318;
 }
 
 .cc-vazio {
@@ -259,32 +438,7 @@
   color: var(--cc-muted);
 }
 
-.cc-botao-grande {
-  display: block;
-  margin-bottom: 1rem;
-  padding: 1.15rem 1rem;
-  border-radius: 1rem;
-  font-size: 1.2rem;
-  text-align: center;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
-}
-
-/* ---------- Saudação e animação de boas-vindas ---------- */
-.cc-saudacao {
-  margin-bottom: 1rem;
-}
-
-.cc-saudacao h1 {
-  font-size: 1.6rem;
-  font-weight: 800;
-  color: var(--cc-cor-escura);
-}
-
-.cc-saudacao p {
-  margin-top: 0.15rem;
-  color: var(--cc-muted);
-}
-
+/* ---------- Boas-vindas ---------- */
 .cc-boasvindas {
   position: fixed;
   inset: 0;
@@ -296,8 +450,6 @@
   gap: 0.6rem;
   padding: 1.5rem;
   border: none;
-  background: radial-gradient(circle at 50% 40%, var(--cc-cor) 0%, var(--cc-cor-escura) 100%);
-  color: #fff;
   font: inherit;
   text-align: center;
   cursor: pointer;
@@ -322,7 +474,7 @@
   width: 9rem;
   height: 9rem;
   margin: -4.5rem 0 0 -4.5rem;
-  border: 2px solid rgba(255, 255, 255, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.5);
   border-radius: 50%;
   opacity: 0;
   animation: cc-bv-onda 2.4s ease-out infinite;
@@ -344,7 +496,7 @@
   width: 7rem;
   height: 7rem;
   margin-bottom: 0.8rem;
-  border-radius: 2rem;
+  border-radius: 1.6rem;
   background: #fff;
   box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
   overflow: hidden;
@@ -360,13 +512,14 @@
 .cc-bv-logo b {
   color: var(--cc-cor);
   font-size: 3.4rem;
-  font-weight: 900;
+  font-weight: 700;
 }
 
 .cc-bv-ola {
   position: relative;
   font-size: clamp(2rem, 9vw, 3rem);
-  font-weight: 900;
+  font-weight: 700;
+  letter-spacing: -0.02em;
   line-height: 1.1;
   animation: cc-bv-subir 0.7s ease-out 0.7s both;
 }
@@ -374,17 +527,168 @@
 .cc-bv-texto {
   position: relative;
   max-width: 22rem;
-  font-size: 1.15rem;
-  opacity: 0.95;
+  color: #d5dbe6;
+  font-size: 1.12rem;
   animation: cc-bv-subir 0.7s ease-out 1.1s both;
 }
 
 .cc-bv-dica {
   position: absolute;
   bottom: 1.6rem;
+  color: #aab3c4;
   font-size: 0.8rem;
-  opacity: 0.75;
   animation: cc-bv-subir 0.6s ease-out 1.8s both;
+}
+
+/* ---------- Fidelidade (cadastro por CPF, desconto e consulta de visitas) ---------- */
+.cc-fid {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  margin-bottom: 0.9rem;
+}
+
+.cc-fid .cc-card {
+  margin-bottom: 0;
+}
+
+.cc-fid-convite,
+.cc-fid-ok {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.4rem;
+  overflow: hidden;
+}
+
+/* filete nas duas cores do restaurante */
+.cc-fid-convite::before,
+.cc-fid-ok::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 4px;
+  background: linear-gradient(90deg, var(--degrade-1), var(--degrade-2));
+}
+
+.cc-fid-convite strong,
+.cc-fid-ok strong {
+  font-size: 1.1rem;
+}
+
+.cc-fid-convite p,
+.cc-fid-ok p {
+  color: var(--cc-muted);
+}
+
+.cc-fid-convite .cc-botao {
+  margin-top: 0.3rem;
+}
+
+.cc-fid-form,
+.cc-fid-consulta form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.cc-fid-form h2,
+.cc-fid-consulta h2 {
+  font-size: 1.15rem;
+}
+
+.cc-fid label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.cc-fid input:not([type="checkbox"]) {
+  padding: 0.75rem 0.85rem;
+  border: 1px solid var(--cc-border);
+  border-radius: 0.65rem;
+  background: #ffffff;
+  color: var(--cc-text);
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 400;
+}
+
+.cc-fid input:not([type="checkbox"]):focus {
+  outline: 2px solid var(--cc-cor);
+  outline-offset: 1px;
+}
+
+.cc-fid label.cc-fid-aceite {
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 0.6rem;
+  color: var(--cc-muted);
+  font-size: 0.82rem;
+  font-weight: 400;
+}
+
+.cc-fid-aceite input {
+  margin-top: 0.2rem;
+  flex-shrink: 0;
+}
+
+.cc-fid-botoes {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.cc-fid-link {
+  align-self: center;
+  padding: 0.2rem 0;
+  border: none;
+  background: none;
+  color: var(--cc-cor-escura);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.cc-fid-consulta {
+  display: flex;
+  flex-direction: column;
+}
+
+.cc-fid-google {
+  align-self: center;
+  color: var(--cc-cor-escura);
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.cc-fid-resultado {
+  padding: 0.7rem 0.9rem;
+  border-radius: 0.75rem;
+  background: var(--cc-cor-clara);
+  color: var(--cc-cor-escura);
+  font-size: 0.95rem;
+}
+
+.cc-fid-resultado p + p {
+  margin-top: 0.3rem;
+}
+
+/* ---------- Animações ---------- */
+@keyframes cc-chegar {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes cc-pulso {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
 }
 
 @keyframes cc-bv-entrada {
@@ -413,6 +717,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .cc-destaque,
+  .cc-itens li.preparo .cc-barra i,
   .cc-boasvindas,
   .cc-bv-logo,
   .cc-bv-ola,
@@ -422,177 +728,3 @@
     animation: none;
   }
 }
-
-/* ---------- Chamar garçom / pedir a conta ---------- */
-.cc-acoes {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(11rem, 100%), 1fr));
-  gap: 0.7rem;
-  margin-bottom: 0.9rem;
-}
-
-.cc-acao {
-  padding: 1rem 0.75rem;
-  border: 2px solid var(--cc-cor);
-  border-radius: 0.9rem;
-  background: var(--cc-card);
-  color: var(--cc-cor-escura);
-  font: inherit;
-  font-size: 1.05rem;
-  font-weight: 800;
-  cursor: pointer;
-}
-
-.cc-acao-conta {
-  background: var(--cc-cor-escura);
-  border-color: var(--cc-cor-escura);
-  color: #fff;
-}
-
-.cc-acao:disabled {
-  opacity: 0.75;
-  cursor: default;
-}
-
-.cc-aviso {
-  margin: -0.2rem 0 1rem;
-  padding: 0.7rem 0.9rem;
-  border-radius: 0.8rem;
-  background: #e3f6e8;
-  color: #1c7a3c;
-  font-size: 0.92rem;
-  font-weight: 600;
-  text-align: center;
-}
-
-.cc-aviso.erro {
-  background: #fde8e8;
-  color: #b42318;
-}
-
-/* ---------- Fidelidade (cadastro por CPF, desconto e consulta de visitas) ---------- */
-.cc-fid {
-  display: flex;
-  flex-direction: column;
-  gap: 0.8rem;
-  margin-bottom: 1rem;
-}
-
-.cc-fid-convite,
-.cc-fid-ok {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.4rem;
-  border-color: var(--cc-cor);
-}
-
-.cc-fid-convite strong,
-.cc-fid-ok strong {
-  font-size: 1.1rem;
-  color: var(--cc-cor-escura);
-}
-
-.cc-fid-convite p,
-.cc-fid-ok p {
-  color: var(--cc-muted);
-}
-
-.cc-fid-convite .cc-botao {
-  border: none;
-  font: inherit;
-  font-weight: 800;
-  cursor: pointer;
-}
-
-.cc-fid-form,
-.cc-fid-consulta form {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-}
-
-.cc-fid-form h2,
-.cc-fid-consulta h2 {
-  font-size: 1.15rem;
-}
-
-.cc-fid label {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-  font-size: 0.9rem;
-  font-weight: 600;
-}
-
-.cc-fid input:not([type="checkbox"]) {
-  padding: 0.7rem 0.8rem;
-  border: 1px solid var(--cc-border);
-  border-radius: 0.6rem;
-  font: inherit;
-  font-weight: 400;
-}
-
-.cc-fid label.cc-fid-aceite {
-  flex-direction: row;
-  align-items: flex-start;
-  gap: 0.6rem;
-  font-weight: 400;
-  font-size: 0.82rem;
-  color: var(--cc-muted);
-}
-
-.cc-fid-aceite input {
-  margin-top: 0.2rem;
-  flex-shrink: 0;
-}
-
-.cc-fid-botoes {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  flex-wrap: wrap;
-}
-
-.cc-fid-botoes .cc-botao {
-  border: none;
-  font: inherit;
-  font-weight: 800;
-  cursor: pointer;
-}
-
-.cc-fid-botoes .cc-botao:disabled {
-  opacity: 0.7;
-}
-
-.cc-fid-link {
-  padding: 0;
-  border: none;
-  background: none;
-  color: var(--cc-cor);
-  font: inherit;
-  font-size: 0.85rem;
-  font-weight: 700;
-  text-decoration: underline;
-  cursor: pointer;
-}
-
-.cc-fid-google {
-  align-self: flex-start;
-  color: var(--cc-cor-escura);
-  font-size: 0.9rem;
-  font-weight: 700;
-}
-
-.cc-fid-resultado {
-  padding: 0.7rem 0.9rem;
-  border-radius: 0.8rem;
-  background: var(--cc-cor-clara);
-  color: var(--cc-cor-escura);
-  font-size: 0.95rem;
-}
-
-.cc-fid-resultado p + p {
-  margin-top: 0.3rem;
-}
-

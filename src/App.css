@@ -79,12 +79,14 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: radial-gradient(circle at top left, var(--color-blue-100), var(--color-bg) 60%);
+  background: radial-gradient(circle at top right, rgba(255, 106, 0, 0.2), transparent 55%), #0a0a0a;
+  color: #ffffff;
   padding: 20px;
 }
 
 .auth-card {
   background: var(--color-surface);
+  color: var(--color-text);
   border-radius: 16px;
   box-shadow: var(--shadow);
   padding: 36px 32px;

@@ -1,10 +1,13 @@
 import { useEffect } from "react";
 import { Link, Outlet } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import { carregarFontes } from "../lib/fontes";
 import "../pages/superadmin/SuperAdmin.css";
 
 export default function SuperAdminLayout() {
   const { profile, signOut } = useAuth();
+
+  useEffect(carregarFontes, []);
 
   useEffect(() => {
     document.title = "Painel · Thiro.pedido";

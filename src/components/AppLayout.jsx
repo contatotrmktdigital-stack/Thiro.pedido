@@ -4,6 +4,7 @@ import { useAuth } from "../context/AuthContext";
 import { roleLabel } from "./ProtectedRoute";
 import { buildStaffThemeVars } from "../lib/theme";
 import { corValida, DEGRADE_2_PADRAO } from "../lib/cores";
+import { carregarFontes } from "../lib/fontes";
 import SinoChamados from "./SinoChamados";
 import Icone from "./Icone";
 import { RadioProvider, useRadio } from "../context/RadioContext";
@@ -38,19 +39,6 @@ function ChipRadio({ ativa }) {
       {conectado && <span className={`radio-ponto${falando ? " falando" : ""}`} aria-label="rádio ligado" />}
     </NavLink>
   );
-}
-
-const FONTES =
-  "https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@400;500;600;700&display=swap";
-
-// As fontes só são baixadas nas telas da equipe; se faltar internet, usa a fonte do aparelho.
-function carregarFontes() {
-  if (document.getElementById("fontes-equipe")) return;
-  const link = document.createElement("link");
-  link.id = "fontes-equipe";
-  link.rel = "stylesheet";
-  link.href = FONTES;
-  document.head.appendChild(link);
 }
 
 export default function AppLayout() {

@@ -1296,6 +1296,20 @@ de terceiros) também poderão usar, cada um com dados 100% isolados dos demais.
       versão escura no fim do `equipe.css`: **cor nova no `App.css` precisa ser conferida no fundo escuro.**
       SQL testado no PGlite; telas testadas com banco de mentira.
 
+- [x] **Fase 3: visual novo também fora das telas da equipe (04/12).** Pedido: "mude todas as telas
+      inclusive a do cliente, sem mudar os QR codes". Rotas, links, IDs e dados **não mudam**.
+      **Tela do cliente (QR, `/c/:id`) é clara** (opção B escolhida pelo dono): topo escuro com grade e o
+      degradê do restaurante, total em destaque que conta, cardápio na cor principal, chamar garçom/pedir
+      conta, fidelidade, pedidos com barra de andamento (Recebido / Em preparo / Entregue); telas de
+      comanda livre, boas-vindas e "comanda não encontrada" na mesma linguagem. A cor do texto sobre o
+      botão se ajusta para cor clara (`--cc-sobre`). **Página inicial, login e super admin continuam
+      laranja e preto**, no mesmo estilo (mesmos textos na página inicial; funcionalidades agrupadas em
+      Salão/Cozinha/Caixa/Gestão). Fontes carregadas por `src/lib/fontes.js`.
+      SQL `046_comanda_publica_cores.sql`: mesma `comanda_publica` da 037 devolvendo também
+      `cor_degrade_1/2` (precisa do 045; sem rodar o 046 a tela do cliente usa as cores padrão).
+      **Quem mudar `comanda_publica` depois deve partir da 046.** SQL testado no PGlite; telas testadas
+      no navegador com banco de mentira (computador e 375 px), não testadas com o banco real.
+
 ## Como trabalhar neste projeto
 
 - O usuário (Thiago) não é técnico — explique passos em português simples, sem jargão

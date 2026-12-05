@@ -1,7 +1,8 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { toLoginEmail } from "../lib/staffLogin";
+import { carregarFontes } from "../lib/fontes";
 import "./Login.css";
 
 const BENEFICIOS = [
@@ -18,6 +19,8 @@ export default function Login() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
+
+  useEffect(carregarFontes, []);
 
   const handleSubmit = async (e) => {
     e.preventDefault();

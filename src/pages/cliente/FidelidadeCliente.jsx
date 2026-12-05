@@ -93,7 +93,7 @@ export default function FidelidadeCliente({ comandaFisicaId, restaurante, comand
     <section className="cc-fid">
       {recemCadastrado && (
         <div className="cc-card cc-fid-ok">
-          <strong>Cadastro feito! 🎉</strong>
+          <strong>Cadastro feito!</strong>
           <p>
             Seu desconto de 10% nos produtos desta compra já está aplicado, e hoje conta como a sua
             visita nº 1.
@@ -166,7 +166,7 @@ export default function FidelidadeCliente({ comandaFisicaId, restaurante, comand
 
       {fidelidade.cadastrado && fidelidade.google_url && (
         <a className="cc-fid-google" href={fidelidade.google_url} target="_blank" rel="noopener noreferrer">
-          ⭐ Gostou? Avalie a gente no Google (opcional)
+          Gostou? Avalie a gente no Google (opcional)
         </a>
       )}
 
@@ -203,7 +203,7 @@ export default function FidelidadeCliente({ comandaFisicaId, restaurante, comand
                     Faltam <strong>{consulta.faltam}</strong> para: {consulta.proximo_premio}.
                   </p>
                 ) : (
-                  <p>Você já alcançou todos os prêmios disponíveis. 🎉</p>
+                  <p>Você já alcançou todos os prêmios disponíveis.</p>
                 )}
                 {(consulta.premios_disponiveis || []).length > 0 && (
                   <p>

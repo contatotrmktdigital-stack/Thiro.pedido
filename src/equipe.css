@@ -1227,6 +1227,7 @@
 .equipe .centered-screen {
   min-height: calc(100vh - 190px);
   background: transparent;
+  color: var(--color-text);
 }
 
 .equipe .auth-card {

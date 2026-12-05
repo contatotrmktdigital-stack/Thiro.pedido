@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { carregarFontes } from "../lib/fontes";
 import "./Landing.css";
 
 // Contato da home. Preencha pra ligar os botões "Falar no WhatsApp"/"Contato":
@@ -101,6 +102,17 @@ const FUNCIONALIDADES = [
   { icone: "palette", titulo: "Identidade visual", texto: "Cada restaurante com sua logo, cor principal e imagem de fundo." },
 ];
 
+// As funcionalidades aparecem agrupadas por quem usa.
+const GRUPOS = [
+  { nome: "Salão", itens: ["Comandas e mesas", "QR code da comanda", "Cardápio rápido", "Mesa e delivery", "Dividir itens entre comandas"] },
+  { nome: "Cozinha", itens: ["Cozinha em tempo real", "Avisos no celular", "Cozinha e Bar"] },
+  { nome: "Caixa", itens: ["Troco e pagamento dividido", "Pagamento Pix", "10% da casa opcional", "Notinha personalizada"] },
+  {
+    nome: "Gestão",
+    itens: ["Relatórios em PDF e planilha", "Controle de estoque", "Programa de fidelidade", "Cardápio digital", "Identidade visual"],
+  },
+];
+
 const CLIENTE = [
   { icone: "qr", titulo: "Escaneia e acompanha", texto: "Com o QR da comanda o cliente vê o que consumiu, ao vivo, no próprio celular." },
   { icone: "hand", titulo: "Chama o garçom", texto: "Um toque para chamar o garçom ou pedir a conta, sem levantar o braço." },
@@ -142,16 +154,19 @@ function TelaDoApp() {
           <strong>R$ 50,00</strong>
         </div>
         <div className="lp-phone-pill lp-pill-orange">Em preparo</div>
+        <div className="lp-phone-barra lp-barra-orange"><i /></div>
         <div className="lp-phone-row">
           <span>1x Fritas média</span>
           <strong>R$ 25,00</strong>
         </div>
         <div className="lp-phone-pill lp-pill-green">Entregue</div>
+        <div className="lp-phone-barra lp-barra-green"><i /></div>
         <div className="lp-phone-row">
           <span>2x Refrigerante lata</span>
           <strong>R$ 14,00</strong>
         </div>
         <div className="lp-phone-pill lp-pill-green">Entregue</div>
+        <div className="lp-phone-barra lp-barra-green"><i /></div>
         <div className="lp-phone-sep" />
         <div className="lp-phone-row">
           <span>10% da casa</span>
@@ -177,11 +192,13 @@ function TelaDoApp() {
 export default function Landing() {
   const [menuAberto, setMenuAberto] = useState(false);
 
+  useEffect(carregarFontes, []);
+
   useEffect(() => {
     const html = document.documentElement;
     const anteriorBg = html.style.background;
     const anteriorScroll = html.style.scrollBehavior;
-    html.style.background = "#0a0a0a";
+    html.style.background = "#08090c";
     html.style.scrollBehavior = "smooth";
     return () => {
       html.style.background = anteriorBg;
@@ -276,14 +293,24 @@ export default function Landing() {
           <div className="lp-container">
             <p className="lp-eyebrow">Funcionalidades</p>
             <h2>Tudo que seu restaurante precisa no dia a dia</h2>
-            <div className="lp-grade">
-              {FUNCIONALIDADES.map((f) => (
-                <article key={f.titulo} className="lp-card">
-                  <span className="lp-card-icone">
-                    <Icon name={f.icone} />
-                  </span>
-                  <h3>{f.titulo}</h3>
-                  <p>{f.texto}</p>
+            <div className="lp-grupos">
+              {GRUPOS.map((g) => (
+                <article key={g.nome} className="lp-grupo">
+                  <h3>{g.nome}</h3>
+                  <ul>
+                    {g.itens.map((titulo) => {
+                      const f = FUNCIONALIDADES.find((x) => x.titulo === titulo);
+                      return (
+                        <li key={titulo}>
+                          <Icon name={f.icone} size={20} />
+                          <div>
+                            <strong>{f.titulo}</strong>
+                            <p>{f.texto}</p>
+                          </div>
+                        </li>
+                      );
+                    })}
+                  </ul>
                 </article>
               ))}
             </div>
@@ -308,14 +335,14 @@ export default function Landing() {
           </div>
         </section>
 
-        <section id="como-funciona" className="lp-secao lp-secao-laranja">
+        <section id="como-funciona" className="lp-secao">
           <div className="lp-container">
-            <p className="lp-eyebrow lp-eyebrow-escuro">Como funciona</p>
+            <p className="lp-eyebrow">Como funciona</p>
             <h2>Em três passos você está atendendo</h2>
             <div className="lp-passos">
               {PASSOS.map((p, i) => (
                 <div key={p.titulo} className="lp-passo">
-                  <span className="lp-passo-num">{i + 1}</span>
+                  <span className="lp-passo-num">{String(i + 1).padStart(2, "0")}</span>
                   <h3>{p.titulo}</h3>
                   <p>{p.texto}</p>
                 </div>
@@ -380,20 +407,22 @@ export default function Landing() {
         </section>
 
         <section id="contato" className="lp-cta">
-          <div className="lp-container lp-cta-inner">
+          <div className="lp-container">
+          <div className="lp-cta-inner">
             <h2>Quer o Thiro.pedido no seu restaurante?</h2>
             <p>Fale com a gente e deixe seu atendimento mais rápido e organizado.</p>
             <div className="lp-hero-acoes lp-cta-acoes">
               {contatoHref ? (
-                <a href={contatoHref} className="lp-btn lp-btn-escuro lp-btn-grande">
+                <a href={contatoHref} className="lp-btn lp-btn-primary lp-btn-grande">
                   Falar com a gente
                 </a>
               ) : null}
-              <Link to="/login" className="lp-btn lp-btn-escuro-ghost lp-btn-grande">
+              <Link to="/login" className="lp-btn lp-btn-ghost lp-btn-grande">
                 Já sou cliente: entrar
               </Link>
-              <GooglePlay className="lp-gplay-escuro" />
+              <GooglePlay />
             </div>
+          </div>
           </div>
         </section>
       </main>

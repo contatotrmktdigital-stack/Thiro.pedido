@@ -2,6 +2,7 @@ import { buildStaffThemeVars } from "../lib/theme";
 import { COMBINACOES, DEGRADE_2_PADRAO, corValida } from "../lib/cores";
 
 // Prévia no mesmo desenho do fundo das telas da equipe.
+// As mesmas duas cores pintam o topo da tela do cliente (QR Code).
 const desenho = (cor1, cor2) => ({
   backgroundColor: "#080b12",
   backgroundImage: [
@@ -34,7 +35,8 @@ export default function CoresDoFundo({ corPrimaria, valor, onChange, disponivel 
     <div className="field">
       <label>Cores do fundo (degradê)</label>
       <p style={{ color: "var(--color-text-muted)", fontSize: "0.85rem", marginTop: -4 }}>
-        Aparecem no fundo das telas da equipe (início, garçom, cozinha, gestão e rádio). A tela do cliente não muda.
+        Aparecem no fundo das telas da equipe (início, garçom, cozinha, gestão e rádio) e no topo da tela que o
+        cliente vê ao ler o QR Code.
       </p>
 
       {!disponivel ? (

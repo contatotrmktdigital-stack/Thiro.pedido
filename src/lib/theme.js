@@ -73,7 +73,7 @@ export function buildRestaurantThemeVars(hex) {
 }
 
 // Texto que fica por cima da cor de destaque: escuro quando a cor é clara (amarelo, verde-limão...).
-function textoSobre(hex) {
+export function textoSobre(hex) {
   const n = parseInt(hex.slice(1), 16);
   const canal = (v) => {
     const c = v / 255;
