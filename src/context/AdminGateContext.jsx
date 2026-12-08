@@ -21,7 +21,7 @@ export function AdminGateProvider({ children }) {
     });
     setBusy(false);
     if (error) return { error: error.message };
-    if (!data) return { error: "Senha de administração incorreta." };
+    if (!data) return { error: "Senha da gestão incorreta." };
     setUnlocked(true);
     return { error: null };
   };

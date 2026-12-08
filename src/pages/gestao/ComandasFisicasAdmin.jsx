@@ -4,6 +4,7 @@ import { supabase } from "../../lib/supabaseClient";
 import { useAuth } from "../../context/AuthContext";
 import AdminPinGate from "./AdminPinGate";
 import ConfirmButton from "../../components/ConfirmButton";
+import { avisar } from "../../lib/avisos";
 import QrCodeComanda from "../../components/QrCodeComanda";
 
 function ComandasFisicasContent() {
@@ -58,6 +59,7 @@ function ComandasFisicasContent() {
       return;
     }
     setNovoNumero("");
+    avisar(`Comanda ${numero} adicionada`);
     await loadComandasFisicas();
   };
 
@@ -68,7 +70,10 @@ function ComandasFisicasContent() {
       .delete()
       .eq("id", comanda.id);
     if (deleteError) setError(deleteError.message);
-    else await loadComandasFisicas();
+    else {
+      avisar(`Comanda ${comanda.numero} excluída`);
+      await loadComandasFisicas();
+    }
   };
 
   if (loading) {
@@ -78,7 +83,7 @@ function ComandasFisicasContent() {
   return (
     <div>
       <p>
-        <Link to="/gestao/administracao">&larr; Voltar para a área de administração</Link>
+        <Link to="/gestao/administracao">&larr; Gestão</Link>
       </p>
 
       {error && <div className="error-box">{error}</div>}
@@ -86,8 +91,7 @@ function ComandasFisicasContent() {
       <div className="card">
         <h2>Comandas numeradas</h2>
         <p style={{ color: "var(--color-text-muted)", marginTop: -8 }}>
-          Cadastre aqui os números das comandas físicas que vocês entregam para o cliente. O
-          garçom vai ver esses números no painel de atendimento.
+          Os números das comandas que vocês entregam ao cliente.
         </p>
 
         <form onSubmit={handleCreate} className="inline-form">
@@ -127,7 +131,13 @@ function ComandasFisicasContent() {
                     >
                       {qrAberto === comanda.id ? "Fechar QR" : "Ver QR"}
                     </button>
-                    <ConfirmButton onConfirm={() => handleDelete(comanda)}>Excluir</ConfirmButton>
+                    <ConfirmButton
+                      onConfirm={() => handleDelete(comanda)}
+                      confirmLabel={`Excluir a comanda ${comanda.numero}?`}
+                      aviso="O QR Code impresso desta comanda para de funcionar. Não tem volta."
+                    >
+                      Excluir
+                    </ConfirmButton>
                   </td>
                 </tr>
               ))}

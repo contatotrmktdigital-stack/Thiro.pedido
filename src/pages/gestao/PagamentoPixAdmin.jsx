@@ -53,17 +53,13 @@ function PagamentoPixContent() {
   return (
     <div>
       <p>
-        <Link to="/gestao/administracao">&larr; Voltar para a área de administração</Link>
+        <Link to="/gestao/administracao">&larr; Gestão</Link>
       </p>
 
       <div className="card">
         <h2>Pagamento Pix</h2>
         <p style={{ color: "var(--color-text-muted)", marginTop: -8 }}>
-          Configure aqui a chave Pix do restaurante. Na hora de fechar uma comanda escolhendo
-          "Pix" como forma de pagamento, o garçom vai poder mostrar um QR code já com o valor
-          certo pro cliente escanear — sem precisar de maquininha nem de nenhum outro app. Isso
-          não avisa automaticamente quando o cliente paga; o garçom confere visualmente, como já
-          é feito hoje.
+          O cliente paga lendo um QR com o valor certo. O sistema não avisa quando o pagamento cai: confira antes de fechar.
         </p>
 
         {error && <div className="error-box">{error}</div>}

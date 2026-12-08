@@ -1,5 +1,7 @@
 import { Link } from "react-router-dom";
 import AdminPinGate from "./AdminPinGate";
+import ComFuncionamento from "../../components/ComFuncionamento";
+import ResumoDoDia from "../../components/ResumoDoDia";
 
 const ICONES = {
   pedido: "M6 2h12v20l-3-2-3 2-3-2-3 2z M12 8v6 M9 11h6",
@@ -76,8 +78,8 @@ export default function AdministracaoHome() {
       <div className="gestao">
         <div className="gestao-titulo">
           <h1>Gestão</h1>
-          <p>Escolha o que deseja fazer.</p>
         </div>
+        <ComFuncionamento>{({ config }) => <ResumoDoDia config={config} />}</ComFuncionamento>
         {GRUPOS.map((grupo) => (
           <section key={grupo.titulo} className="gestao-grupo">
             <h2>{grupo.titulo}</h2>

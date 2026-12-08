@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { supabase } from "../../lib/supabaseClient";
 import AdminPinGate from "./AdminPinGate";
 import ConfirmButton from "../../components/ConfirmButton";
+import { avisar } from "../../lib/avisos";
 
 function formatMoeda(valor) {
   return Number(valor || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
@@ -67,6 +68,7 @@ function ComandasAbertasContent() {
       setError("Não foi possível fechar essa comanda (nenhuma alteração foi salva). Tente novamente.");
       return;
     }
+    avisar("Comanda fechada sem contar nas vendas");
     await loadComandas();
   };
 
@@ -77,7 +79,7 @@ function ComandasAbertasContent() {
   return (
     <div>
       <p>
-        <Link to="/gestao/administracao">&larr; Voltar para a área de administração</Link>
+        <Link to="/gestao/administracao">&larr; Gestão</Link>
       </p>
 
       {error && <div className="error-box">{error}</div>}
@@ -85,10 +87,7 @@ function ComandasAbertasContent() {
       <div className="card">
         <h2>Comandas em aberto</h2>
         <p style={{ color: "var(--color-text-muted)", marginTop: -8 }}>
-          Feche aqui uma comanda que ficou aberta sem passar pelo pagamento (consumo da casa,
-          cortesia, teste, esquecimento). Ela sai da lista de abertas e <strong>não conta</strong> no
-          faturamento, no 10% da casa nem nos relatórios do dia. Os itens continuam no Histórico de
-          pedidos.
+          Fecha sem pagamento (cortesia, teste, esquecimento). <strong>Não conta</strong> nas vendas. Os itens ficam no Histórico.
         </p>
 
         {comandas.length === 0 ? (
@@ -125,7 +124,7 @@ function ComandasAbertasContent() {
                       <ConfirmButton
                         disabled={busyId === c.id}
                         onConfirm={() => handleFecharSemContar(c)}
-                        confirmLabel="Fechar sem contar nos relatórios"
+                        confirmLabel="Fechar sem contar nas vendas?"
                         style={{ padding: "6px 12px" }}
                       >
                         Fechar sem contar

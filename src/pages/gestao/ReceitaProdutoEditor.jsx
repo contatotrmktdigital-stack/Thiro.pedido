@@ -110,8 +110,7 @@ function ReceitaProdutoContent() {
       <div className="card">
         <h2>Receita de {produto.nome}</h2>
         <p style={{ color: "var(--color-text-muted)", marginTop: -8 }}>
-          Cada vez que esse produto for vendido, o estoque desses insumos baixa automaticamente
-          na quantidade indicada.
+          A cada venda, o estoque baixa sozinho.
         </p>
 
         {linhas.length === 0 ? (

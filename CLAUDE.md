@@ -1310,6 +1310,19 @@ de terceiros) também poderão usar, cada um com dados 100% isolados dos demais.
       **Quem mudar `comanda_publica` depois deve partir da 046.** SQL testado no PGlite; telas testadas
       no navegador com banco de mentira (computador e 375 px), não testadas com o banco real.
 
+- [x] **Fase 4: sistema mais fácil de usar (08/12).** Sem SQL, sem mudar rotas, dados ou QR.
+      **Resumo do dia no topo da Gestão** (`ResumoDoDia.jsx`, só depois da senha): vendas sem o 10% no dia
+      comercial, comparação com o mesmo dia da semana passada, comandas pagas, média, em aberto, formas de
+      pagamento, 3 mais vendidos e "Precisa da sua atenção" (comanda de outro dia, estoque baixo,
+      fidelidade pendente). Conta única com os Relatórios (`faturamentoDe`/`totalPorForma` em
+      `lib/vendas.js`). **Garçom:** a barra de baixo é o único "Enviar para a cozinha"/"Fechar comanda"
+      (fechar → Continuar → Confirmar pagamento); dividir/transferir/cancelar/remover aparecem ao tocar no
+      item; valor avulso é um link. **Avisos de "deu certo"** com `avisar()` (`lib/avisos.js`) nas telas da
+      equipe. **Confirmações dizem o que vai acontecer** (`ConfirmButton` aceita `aviso`): excluir categoria
+      **apaga os produtos dela** (cascade no banco) e excluir comanda física **mata o QR impresso**.
+      Textos curtos: manter assim em tela nova. Testado no navegador com banco de mentira (computador e
+      375 px); não testado com o banco real.
+
 ## Como trabalhar neste projeto
 
 - O usuário (Thiago) não é técnico — explique passos em português simples, sem jargão

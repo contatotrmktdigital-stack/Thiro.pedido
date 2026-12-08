@@ -11,6 +11,7 @@ import { useImpressaoConfig } from "../../lib/impressao/useImpressaoConfig";
 import { montarConta } from "../../lib/impressao/cupom";
 import { imprimirCupom } from "../../lib/impressao/imprimir";
 import ValorRecebido from "../../components/ValorRecebido";
+import { avisar } from "../../lib/avisos";
 import PagamentoDividido from "../../components/PagamentoDividido";
 import { mensagemErroDividido, novaParte, situacaoDinheiro, validarPartes } from "../../lib/dinheiro";
 
@@ -191,6 +192,7 @@ export default function FechamentoCaixa() {
       const partesDaConta = vp.linhas;
       setDividindo(false);
       setPartes([]);
+      avisar(`Comanda fechada · ${formatMoeda(totalPrevisto)} · pagamento dividido`);
       await loadTudo();
       imprimirAoFechar(partesDaConta);
       return;
@@ -227,6 +229,7 @@ export default function FechamentoCaixa() {
       setError(updateError.message);
       return;
     }
+    avisar(`Comanda fechada · ${formatMoeda(totalPrevisto)}`);
     await loadTudo();
     imprimirAoFechar(null);
   };
@@ -349,7 +352,7 @@ export default function FechamentoCaixa() {
           {!dividindo && (
           <>
           <div className="field">
-            <label>Forma de pagamento (cobrada separadamente na maquininha)</label>
+            <label>Forma de pagamento</label>
             <select
               value={formaPagamento}
               onChange={(e) => {

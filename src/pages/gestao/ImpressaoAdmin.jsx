@@ -92,7 +92,7 @@ function ImpressaoContent() {
   return (
     <div>
       <p>
-        <Link to="/gestao/administracao">&larr; Voltar para a Gestão</Link>
+        <Link to="/gestao/administracao">&larr; Gestão</Link>
       </p>
       {erro && <div className="error-box">{erro}</div>}
       {ok && <div className="info-box">{ok}</div>}
@@ -101,8 +101,7 @@ function ImpressaoContent() {
         <div className="card">
           <h2>Impressora térmica</h2>
           <p style={{ color: "var(--color-text-muted)", marginTop: -8 }}>
-            Escolha o modelo da sua impressora. O tamanho do papel e a quantidade de letras por linha já vêm certos.
-            Se o seu modelo não estiver na lista, use "Personalizada".
+            Escolha o modelo. Se não estiver na lista, use "Personalizada".
           </p>
           <div className="field">
             <label htmlFor="imp-modelo">Modelo</label>

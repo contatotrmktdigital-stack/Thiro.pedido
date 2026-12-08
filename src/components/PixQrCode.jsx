@@ -22,8 +22,7 @@ export default function PixQrCode({ chavePix, cidade, nomeRecebedor, valor, txid
   if (!chavePix) {
     return (
       <div className="info-box">
-        Chave Pix ainda não configurada. Peça pra gestão configurar em Área de administração
-        &rarr; Pagamento Pix.
+        Chave Pix não configurada. Peça à gestão (Gestão &rarr; Pagamento Pix).
       </div>
     );
   }

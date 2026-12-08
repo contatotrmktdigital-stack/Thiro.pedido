@@ -5,6 +5,7 @@ import { useAuth } from "../../context/AuthContext";
 import AdminPinGate from "./AdminPinGate";
 import ConfirmButton from "../../components/ConfirmButton";
 import Icone from "../../components/Icone";
+import { avisar } from "../../lib/avisos";
 
 const emptyForm = { nome: "", unidade: "un", quantidadeEstoque: "", estoqueMinimo: "" };
 
@@ -60,6 +61,7 @@ function InsumosContent() {
       return;
     }
     setForm(emptyForm);
+    avisar("Insumo adicionado");
     await loadInsumos();
   };
 
@@ -67,7 +69,10 @@ function InsumosContent() {
     setError("");
     const { error: deleteError } = await supabase.from("insumos").delete().eq("id", insumo.id);
     if (deleteError) setError(deleteError.message);
-    else await loadInsumos();
+    else {
+      avisar(`${insumo.nome} excluído`);
+      await loadInsumos();
+    }
   };
 
   const iniciarAjuste = (insumo) => {
@@ -92,6 +97,7 @@ function InsumosContent() {
       return;
     }
     setAjusteId(null);
+    avisar(`Estoque de ${insumo.nome} atualizado`);
     await loadInsumos();
   };
 
@@ -102,7 +108,7 @@ function InsumosContent() {
   return (
     <div>
       <p>
-        <Link to="/gestao/administracao">&larr; Voltar para a área de administração</Link>
+        <Link to="/gestao/administracao">&larr; Gestão</Link>
       </p>
 
       {error && <div className="error-box">{error}</div>}
@@ -239,6 +245,8 @@ function InsumosContent() {
                           <ConfirmButton
                             style={{ padding: "6px 12px" }}
                             onConfirm={() => handleDelete(insumo)}
+                            confirmLabel={`Excluir ${insumo.nome}?`}
+                            aviso="Ele sai também das receitas dos produtos."
                           >
                             Excluir
                           </ConfirmButton>
@@ -256,7 +264,7 @@ function InsumosContent() {
       <div className="card">
         <h2>Receitas</h2>
         <p style={{ color: "var(--color-text-muted)", marginTop: -8 }}>
-          Defina quais insumos (e quanto de cada) cada produto do cardápio consome.
+          Quanto de cada insumo cada produto gasta.
         </p>
         <Link to="/gestao/administracao/estoque/receitas">
           <button className="btn-primary btn-accent" style={{ width: "auto", padding: "8px 16px" }}>

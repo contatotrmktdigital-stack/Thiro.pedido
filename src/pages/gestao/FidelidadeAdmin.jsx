@@ -96,9 +96,7 @@ function Configuracao({ restaurantId }) {
     <div className="card">
       <h2>Programa de fidelidade</h2>
       <p style={{ color: "var(--color-text-muted)", marginTop: -8 }}>
-        Ligado, o cliente se cadastra pelo QR da comanda (nome, CPF, telefone, e-mail e aceite da LGPD) e
-        ganha <strong>10% de desconto nos produtos</strong> da primeira compra. O desconto vale uma vez por CPF
-        e nunca incide sobre o 10% da casa.
+        O cliente se cadastra pelo QR e ganha <strong>10% nos produtos</strong> da primeira compra, uma vez por CPF. Não vale sobre o 10% da casa.
       </p>
       {erro && <div className="error-box">{erro}</div>}
       {ok && <div className="info-box">{ok}</div>}
@@ -121,8 +119,7 @@ function Configuracao({ restaurantId }) {
             placeholder="https://g.page/r/seu-restaurante/review"
           />
           <small style={{ color: "var(--color-text-muted)" }}>
-            Aparece como convite depois do cadastro. O desconto <strong>não depende</strong> da avaliação e o
-            sistema não confere se o cliente avaliou.
+            Convite depois do cadastro. O desconto <strong>não depende</strong> da avaliação.
           </small>
         </div>
         <button className="btn-primary" type="submit" disabled={saving || !mudou} style={{ width: "auto", padding: "10px 24px" }}>
@@ -277,8 +274,7 @@ function Premios({ restaurantId }) {
     <div className="card">
       <h2>Prêmios</h2>
       <p style={{ color: "var(--color-text-muted)", marginTop: -8 }}>
-        Defina quantas visitas o cliente precisa para cada prêmio. Cada prêmio pode ser resgatado uma vez por
-        cliente. Prêmios antigos só são desativados, para manter o histórico.
+        Quantas visitas valem cada prêmio. Cada cliente resgata uma vez. Prêmios antigos são só desativados.
       </p>
       {erro && <div className="error-box">{erro}</div>}
       <form className="inline-form" onSubmit={adicionar}>
@@ -534,7 +530,7 @@ function FidelidadeContent() {
   return (
     <div>
       <p>
-        <Link to="/gestao/administracao">&larr; Voltar para a Gestão</Link>
+        <Link to="/gestao/administracao">&larr; Gestão</Link>
       </p>
       <Configuracao restaurantId={restaurant.id} />
       <Pendentes />

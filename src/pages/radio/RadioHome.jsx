@@ -93,7 +93,7 @@ export default function RadioHome() {
         <div className="card">
           <h2>Ligar o rádio</h2>
           <p style={{ color: "var(--color-text-muted)", marginTop: -8 }}>
-            Ao ligar, este aparelho passa a ouvir o rádio do restaurante, mesmo quando você troca de tela.
+            Este aparelho passa a ouvir o rádio, mesmo trocando de tela.
           </p>
           <button className="btn-primary btn-accent" onClick={r.ligar} style={{ width: "auto", padding: "12px 28px" }}>
             Ligar rádio

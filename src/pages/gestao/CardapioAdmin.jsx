@@ -4,6 +4,7 @@ import { supabase } from "../../lib/supabaseClient";
 import { useAuth } from "../../context/AuthContext";
 import AdminPinGate from "./AdminPinGate";
 import ConfirmButton from "../../components/ConfirmButton";
+import { avisar } from "../../lib/avisos";
 
 import { LABEL_SETOR, sugerirSetor } from "../../lib/setor";
 
@@ -65,6 +66,7 @@ function CardapioContent() {
       return;
     }
     setNovaCategoria("");
+    avisar("Categoria adicionada");
     await loadCardapio();
   };
 
@@ -72,7 +74,10 @@ function CardapioContent() {
     setError("");
     const { error: deleteError } = await supabase.from("categorias").delete().eq("id", categoria.id);
     if (deleteError) setError(deleteError.message);
-    else await loadCardapio();
+    else {
+      avisar(`Categoria ${categoria.nome} excluída`);
+      await loadCardapio();
+    }
   };
 
   const startEditProduto = (produto) => {
@@ -125,6 +130,7 @@ function CardapioContent() {
       return;
     }
     setProdutoForm(emptyProdutoForm);
+    avisar(`${payload.nome} salvo`);
     await loadCardapio();
   };
 
@@ -135,14 +141,27 @@ function CardapioContent() {
       .update({ ativo: !produto.ativo })
       .eq("id", produto.id);
     if (updateError) setError(updateError.message);
-    else await loadCardapio();
+    else {
+      avisar(`${produto.nome} ${produto.ativo ? "desativado" : "ativado"}`);
+      await loadCardapio();
+    }
   };
 
   const handleDeleteProduto = async (produto) => {
     setError("");
     const { error: deleteError } = await supabase.from("produtos").delete().eq("id", produto.id);
     if (deleteError) setError(deleteError.message);
-    else await loadCardapio();
+    else {
+      avisar(`${produto.nome} excluído`);
+      await loadCardapio();
+    }
+  };
+
+  // Excluir a categoria apaga junto os produtos dela (regra do banco): avisar antes.
+  const avisoDaCategoria = (categoria) => {
+    const n = produtos.filter((p) => p.categoria_id === categoria.id).length;
+    if (!n) return undefined;
+    return n === 1 ? "O produto desta categoria será apagado junto." : `Os ${n} produtos desta categoria serão apagados junto.`;
   };
 
   const nomeCategoria = (id) => categorias.find((c) => c.id === id)?.nome || "—";
@@ -154,7 +173,7 @@ function CardapioContent() {
   return (
     <div>
       <p>
-        <Link to="/gestao/administracao">&larr; Voltar para a área de administração</Link>
+        <Link to="/gestao/administracao">&larr; Gestão</Link>
       </p>
 
       {error && <div className="error-box">{error}</div>}
@@ -191,7 +210,13 @@ function CardapioContent() {
                 <tr key={categoria.id}>
                   <td>{categoria.nome}</td>
                   <td>
-                    <ConfirmButton onConfirm={() => handleDeleteCategoria(categoria)}>Excluir</ConfirmButton>
+                    <ConfirmButton
+                      onConfirm={() => handleDeleteCategoria(categoria)}
+                      confirmLabel={`Excluir ${categoria.nome}?`}
+                      aviso={avisoDaCategoria(categoria)}
+                    >
+                      Excluir
+                    </ConfirmButton>
                   </td>
                 </tr>
               ))}
@@ -336,7 +361,9 @@ function CardapioContent() {
                     <button className="btn-secondary" onClick={() => toggleAtivo(produto)}>
                       {produto.ativo ? "Desativar" : "Ativar"}
                     </button>
-                    <ConfirmButton onConfirm={() => handleDeleteProduto(produto)}>Excluir</ConfirmButton>
+                    <ConfirmButton onConfirm={() => handleDeleteProduto(produto)} confirmLabel={`Excluir ${produto.nome}?`}>
+                      Excluir
+                    </ConfirmButton>
                   </td>
                 </tr>
               ))}

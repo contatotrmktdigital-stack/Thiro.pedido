@@ -92,7 +92,7 @@ function FuncionamentoContent({ dados }) {
   return (
     <div>
       <p>
-        <Link to="/gestao/administracao">&larr; Voltar para a Gestão</Link>
+        <Link to="/gestao/administracao">&larr; Gestão</Link>
       </p>
 
       <form onSubmit={salvar}>

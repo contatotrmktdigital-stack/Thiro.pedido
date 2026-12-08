@@ -8,6 +8,8 @@ import { diasParaEscolher, gravarDiaDoRelatorio } from "../../lib/funcionamento"
 import Notinha from "../../components/Notinha";
 import PixQrCode from "../../components/PixQrCode";
 import ValorAnimado from "../../components/ValorAnimado";
+import Icone from "../../components/Icone";
+import { avisar } from "../../lib/avisos";
 import { useOrigem } from "../../lib/origem";
 import { calcularFechamento } from "../../lib/fechamento";
 import VisitaFidelidade from "../../components/VisitaFidelidade";
@@ -74,6 +76,9 @@ export default function ComandaGarcom() {
   const [senhaRemocao, setSenhaRemocao] = useState("");
   const [erroSenhaRemocao, setErroSenhaRemocao] = useState("");
   const [verificandoSenha, setVerificandoSenha] = useState(false);
+  // O que fica escondido até precisar: opções de um item e o valor avulso.
+  const [itemAberto, setItemAberto] = useState(null);
+  const [avulsoAberto, setAvulsoAberto] = useState(false);
 
   const loadTudo = async () => {
     setLoading(true);
@@ -212,7 +217,9 @@ export default function ComandaGarcom() {
       setError(insertError.message);
       return;
     }
+    const enviados = carrinho.reduce((soma, l) => soma + l.quantidade, 0);
     setCarrinho([]);
+    avisar(enviados === 1 ? "1 item enviado para a cozinha" : `${enviados} itens enviados para a cozinha`);
     await loadTudo();
   };
 
@@ -246,6 +253,8 @@ export default function ComandaGarcom() {
     }
     setValorAvulso("");
     setDescricaoAvulso("");
+    setAvulsoAberto(false);
+    avisar(`${formatMoeda(valor)} adicionado à conta`);
     setConfirmandoPagamento(false);
     setRevisandoFechamento(false);
     await loadTudo();
@@ -266,6 +275,7 @@ export default function ComandaGarcom() {
       setError(saveError.message);
       return;
     }
+    if (novaQuantidade <= 0) avisar(`${item.nome_produto} saiu da conta`);
     await loadTudo();
   };
 
@@ -327,6 +337,7 @@ export default function ComandaGarcom() {
       return;
     }
     setEditandoNome(false);
+    avisar("Nome salvo");
     await loadTudo();
   };
 
@@ -342,6 +353,8 @@ export default function ComandaGarcom() {
       setError(updateError.message);
       return;
     }
+    setItemAberto(null);
+    avisar(`${item.nome_produto} saiu da conta`);
     await loadTudo();
   };
 
@@ -494,6 +507,7 @@ export default function ComandaGarcom() {
       setDividindo(false);
       setPartes([]);
       setConfirmandoPagamento(false);
+      avisar(`Comanda fechada · ${formatMoeda(totalPrevisto)} · pagamento dividido`);
       await loadTudo();
       imprimirAoFechar(vp.linhas);
       return;
@@ -537,6 +551,7 @@ export default function ComandaGarcom() {
       );
       return;
     }
+    avisar(`Comanda fechada · ${formatMoeda(totalPrevisto)} · ${LABEL_PAGAMENTO[formaPagamento]}`);
     await loadTudo();
     imprimirAoFechar(null);
   };
@@ -649,11 +664,24 @@ export default function ComandaGarcom() {
               {itens.map((item) => (
                 <tr key={item.id} style={item.status === "cancelado" ? { opacity: 0.55 } : undefined}>
                   <td style={item.status === "cancelado" ? { textDecoration: "line-through" } : undefined}>
-                    {item.nome_produto}
-                    {item.observacao && (
-                      <div style={{ color: "var(--color-red-700)", fontWeight: 700, fontSize: "0.8rem" }}>
-                        Obs: {item.observacao}
-                      </div>
+                    {comanda.status === "aberta" && item.status !== "cancelado" ? (
+                      <button
+                        type="button"
+                        className="item-toque"
+                        aria-expanded={itemAberto === item.id}
+                        onClick={() => setItemAberto((atual) => (atual === item.id ? null : item.id))}
+                      >
+                        <span>
+                          {item.nome_produto}
+                          {item.observacao && <small className="item-obs">Obs: {item.observacao}</small>}
+                        </span>
+                        <Icone nome="seta" tamanho={16} />
+                      </button>
+                    ) : (
+                      <>
+                        {item.nome_produto}
+                        {item.observacao && <small className="item-obs">Obs: {item.observacao}</small>}
+                      </>
                     )}
                   </td>
                   <td>{item.quantidade}</td>
@@ -666,7 +694,8 @@ export default function ComandaGarcom() {
                     </span>
                   </td>
                   {comanda.status === "aberta" && (
-                    <td style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+                    <td>
+                      <div className="item-acoes">
                       {item.status === "pendente" && (
                         <>
                           <button
@@ -687,7 +716,7 @@ export default function ComandaGarcom() {
                           </button>
                         </>
                       )}
-                      {item.status !== "cancelado" && (
+                      {itemAberto === item.id && item.status !== "cancelado" && (
                         <button
                           className="btn-secondary"
                           disabled={busy}
@@ -697,17 +726,17 @@ export default function ComandaGarcom() {
                           Dividir / transferir
                         </button>
                       )}
-                      {["pendente", "preparo"].includes(item.status) && (
+                      {itemAberto === item.id && ["pendente", "preparo"].includes(item.status) && (
                         <ConfirmButton
                           disabled={busy}
                           onConfirm={() => handleCancelarItem(item)}
                           style={{ padding: "4px 10px" }}
-                          confirmLabel="Confirmar cancelamento"
+                          confirmLabel={`Cancelar ${item.quantidade}x ${item.nome_produto}?`}
                         >
-                          Cancelar
+                          Cancelar item
                         </ConfirmButton>
                       )}
-                      {["pronto", "entregue"].includes(item.status) &&
+                      {itemAberto === item.id && ["pronto", "entregue"].includes(item.status) &&
                         (origem === "gestao" || item.nome_produto === "Valor avulso" ? (
                           <ConfirmButton
                             disabled={busy}
@@ -735,6 +764,7 @@ export default function ComandaGarcom() {
                             Remover da conta
                           </button>
                         ))}
+                      </div>
                     </td>
                   )}
                 </tr>
@@ -743,10 +773,8 @@ export default function ComandaGarcom() {
           </table>
         )}
 
-        {comanda.status === "aberta" && (
-          <p style={{ textAlign: "right", fontWeight: 700, fontSize: "1.1rem", marginTop: 12 }}>
-            Total: <ValorAnimado valor={subtotal} />
-          </p>
+        {comanda.status === "aberta" && itens.some((item) => item.status !== "cancelado") && (
+          <p className="item-dica">Toque no item para mais opções.</p>
         )}
       </div>
 
@@ -777,6 +805,7 @@ export default function ComandaGarcom() {
           onClose={() => setItemParaDividir(null)}
           onDone={async () => {
             setItemParaDividir(null);
+            avisar("Item dividido ou transferido");
             await loadTudo();
           }}
         />
@@ -831,7 +860,7 @@ export default function ComandaGarcom() {
       {comanda.status === "fechada" ? (
         <div className="card">
           <p style={{ textAlign: "center", color: "var(--color-text-muted)", marginTop: -4 }}>
-            Mostre essa notinha pro cliente, ou leia os itens em voz alta.
+            Mostre ao cliente.
           </p>
           <Notinha restaurantName={restaurant?.name} comanda={notinhaComanda} itens={itens} pagamentos={pagamentosNotinha} />
           <button
@@ -960,7 +989,7 @@ export default function ComandaGarcom() {
                     onClick={handleConfirmarAdicionarAoCarrinho}
                     style={{ width: "auto", padding: "10px 18px" }}
                   >
-                    Confirmar e adicionar ao carrinho
+                    Adicionar
                   </button>
                   <button
                     className="btn-secondary"
@@ -974,80 +1003,54 @@ export default function ComandaGarcom() {
             </div>
           )}
 
-          <div className="card">
-            <h2>Itens a enviar {carrinho.length > 0 ? `(${carrinho.length})` : ""}</h2>
-            <p style={{ color: "var(--color-text-muted)", marginTop: -8 }}>
-              Nada disso vai pra cozinha até você clicar em "Enviar para a cozinha".
-            </p>
-
-            {carrinho.length === 0 ? (
-              <p style={{ color: "var(--color-text-muted)" }}>Nenhum item selecionado ainda.</p>
-            ) : (
-              <>
-                <table className="table-list">
-                  <thead>
-                    <tr>
-                      <th>Item</th>
-                      <th>Qtd.</th>
-                      <th>Subtotal</th>
-                      <th></th>
+          {carrinho.length > 0 && (
+            <div className="card">
+              <h2>Itens a enviar ({carrinho.length})</h2>
+              <p style={{ color: "var(--color-text-muted)", marginTop: -8 }}>Ainda não foi para a cozinha.</p>
+              <table className="table-list">
+                <thead>
+                  <tr>
+                    <th>Item</th>
+                    <th>Qtd.</th>
+                    <th>Subtotal</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {carrinho.map((linha) => (
+                    <tr key={linha.chave}>
+                      <td>
+                        {linha.nome_produto}
+                        {linha.observacao && <small className="item-obs">Obs: {linha.observacao}</small>}
+                      </td>
+                      <td>{linha.quantidade}</td>
+                      <td>{formatMoeda(linha.preco_unitario * linha.quantidade)}</td>
+                      <td style={{ display: "flex", gap: 6 }}>
+                        <button
+                          className="btn-secondary"
+                          onClick={() => handleAlterarQuantidadeCarrinho(linha.chave, -1)}
+                          style={{ width: "auto", padding: "4px 10px" }}
+                        >
+                          -
+                        </button>
+                        <button
+                          className="btn-secondary"
+                          onClick={() => handleAlterarQuantidadeCarrinho(linha.chave, 1)}
+                          style={{ width: "auto", padding: "4px 10px" }}
+                        >
+                          +
+                        </button>
+                      </td>
                     </tr>
-                  </thead>
-                  <tbody>
-                    {carrinho.map((linha) => (
-                      <tr key={linha.chave}>
-                        <td>
-                          {linha.nome_produto}
-                          {linha.observacao && (
-                            <div style={{ color: "var(--color-red-700)", fontWeight: 700, fontSize: "0.8rem" }}>
-                              Obs: {linha.observacao}
-                            </div>
-                          )}
-                        </td>
-                        <td>{linha.quantidade}</td>
-                        <td>{formatMoeda(linha.preco_unitario * linha.quantidade)}</td>
-                        <td style={{ display: "flex", gap: 6 }}>
-                          <button
-                            className="btn-secondary"
-                            onClick={() => handleAlterarQuantidadeCarrinho(linha.chave, -1)}
-                            style={{ width: "auto", padding: "4px 10px" }}
-                          >
-                            -
-                          </button>
-                          <button
-                            className="btn-secondary"
-                            onClick={() => handleAlterarQuantidadeCarrinho(linha.chave, 1)}
-                            style={{ width: "auto", padding: "4px 10px" }}
-                          >
-                            +
-                          </button>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-                <p style={{ textAlign: "right", fontWeight: 700, margin: "10px 0" }}>
-                  Subtotal a enviar:{" "}
-                  {formatMoeda(carrinho.reduce((soma, l) => soma + l.preco_unitario * l.quantidade, 0))}
-                </p>
-                <button
-                  className="btn-primary btn-accent"
-                  disabled={enviando}
-                  onClick={handleEnviarParaCozinha}
-                  style={{ width: "auto", padding: "10px 20px" }}
-                >
-                  {enviando ? "Enviando..." : "Enviar para a cozinha"}
-                </button>
-              </>
-            )}
-          </div>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
 
           {itensValidos.length > 0 && (
             <div className="card" id="fechar-comanda">
-              <h2>Fechar comanda</h2>
-              <p style={{ color: "var(--color-text-muted)", marginTop: -8 }}>
-                Cobre o cliente e registre o pagamento aqui mesmo, na mesa.
-              </p>
+              <h2>Conta</h2>
 
               <div className="field">
                 <label>
@@ -1086,23 +1089,13 @@ export default function ComandaGarcom() {
 
               {carrinho.length > 0 ? (
                 <p style={{ color: "var(--color-red-700)", fontWeight: 600 }}>
-                  Tem {carrinho.length} item(ns) ainda não enviado(s) pra cozinha. Envie antes de
-                  fechar a comanda.
+                  Envie o pedido para a cozinha antes de fechar.
                 </p>
-              ) : !revisandoFechamento ? (
-                <button
-                  className="btn-primary btn-accent"
-                  disabled={fechando}
-                  onClick={() => setRevisandoFechamento(true)}
-                  style={{ width: "auto", padding: "10px 24px", marginTop: 8 }}
-                >
-                  Fechar comanda
-                </button>
-              ) : (
+              ) : revisandoFechamento && (
                 <div className="fechamento-grade">
                   <div className="fechamento-notinha" style={{ margin: "16px 0" }}>
                     <p style={{ textAlign: "center", color: "var(--color-text-muted)", marginBottom: 10 }}>
-                      Mostre essa notinha pro cliente conferir os itens antes de pagar.
+                      Mostre ao cliente para conferir.
                     </p>
                     <Notinha restaurantName={restaurant?.name} comanda={notinhaComanda} itens={itens} pagamentos={pagamentosNotinha} />
                     <button
@@ -1205,7 +1198,7 @@ export default function ComandaGarcom() {
                   {confirmandoPagamento ? (
                     <div className="card" style={{ background: "var(--color-red-100)" }}>
                       <p style={{ margin: "0 0 4px", fontSize: "0.9rem" }}>
-                        Confira antes de fechar — forma de pagamento selecionada:
+                        Confira a forma de pagamento:
                       </p>
                       <p
                         style={{
@@ -1280,7 +1273,7 @@ export default function ComandaGarcom() {
                         }}
                         style={{ width: "auto", padding: "10px 20px" }}
                       >
-                        Fechar comanda
+                        Continuar
                       </button>
                       <button
                         className="btn-secondary"
@@ -1296,51 +1289,60 @@ export default function ComandaGarcom() {
                 </div>
               )}
 
-              <div
-                style={{
-                  marginTop: 20,
-                  paddingTop: 16,
-                  borderTop: "1px solid var(--color-border)",
-                }}
-              >
-                <h3 style={{ margin: "0 0 4px", fontSize: "1rem" }}>Valor avulso</h3>
-                <p style={{ color: "var(--color-text-muted)", fontSize: "0.85rem", margin: "0 0 10px" }}>
-                  Soma um valor manual na conta (não vai pra cozinha).
-                </p>
-                <div className="inline-form" style={{ marginBottom: 0 }}>
-                  <div className="field">
-                    <label>Valor (R$)</label>
-                    <input
-                      value={valorAvulso}
-                      onChange={(e) => setValorAvulso(e.target.value)}
-                      placeholder="Ex: 12,50"
-                      inputMode="decimal"
-                    />
+              {!avulsoAberto ? (
+                <button type="button" className="fid-link" onClick={() => setAvulsoAberto(true)}>
+                  + Valor avulso
+                </button>
+              ) : (
+                <div style={{ marginTop: 20, paddingTop: 16, borderTop: "1px solid var(--color-border)" }}>
+                  <h3 style={{ margin: "0 0 4px", fontSize: "1rem" }}>Valor avulso</h3>
+                  <p style={{ color: "var(--color-text-muted)", fontSize: "0.85rem", margin: "0 0 10px" }}>
+                    Entra na conta e não vai para a cozinha.
+                  </p>
+                  <div className="inline-form" style={{ marginBottom: 0 }}>
+                    <div className="field">
+                      <label>Valor (R$)</label>
+                      <input
+                        value={valorAvulso}
+                        onChange={(e) => setValorAvulso(e.target.value)}
+                        placeholder="Ex: 12,50"
+                        inputMode="decimal"
+                        autoFocus
+                      />
+                    </div>
+                    <div className="field">
+                      <label>Descrição (opcional)</label>
+                      <input
+                        value={descricaoAvulso}
+                        onChange={(e) => setDescricaoAvulso(e.target.value)}
+                        placeholder="Ex: item fora do cardápio"
+                      />
+                    </div>
+                    <button
+                      className="btn-secondary"
+                      disabled={lancandoAvulso || fechando}
+                      onClick={handleLancarValorAvulso}
+                      style={{ width: "auto", padding: "10px 18px" }}
+                    >
+                      {lancandoAvulso ? "Adicionando..." : "Adicionar à conta"}
+                    </button>
+                    <button
+                      type="button"
+                      className="btn-secondary"
+                      onClick={() => setAvulsoAberto(false)}
+                      style={{ width: "auto", padding: "10px 18px" }}
+                    >
+                      Cancelar
+                    </button>
                   </div>
-                  <div className="field">
-                    <label>Descrição (opcional)</label>
-                    <input
-                      value={descricaoAvulso}
-                      onChange={(e) => setDescricaoAvulso(e.target.value)}
-                      placeholder="Ex: item fora do cardápio"
-                    />
-                  </div>
-                  <button
-                    className="btn-primary"
-                    disabled={lancandoAvulso || fechando}
-                    onClick={handleLancarValorAvulso}
-                    style={{ width: "auto", padding: "10px 18px" }}
-                  >
-                    {lancandoAvulso ? "Adicionando..." : "Adicionar à conta"}
-                  </button>
                 </div>
-              </div>
+              )}
             </div>
           )}
         </>
       )}
 
-      {comanda.status === "aberta" && (carrinho.length > 0 || itensValidos.length > 0) && (
+      {comanda.status === "aberta" && (carrinho.length > 0 || (itensValidos.length > 0 && !revisandoFechamento)) && (
         <div className="comanda-barra">
           <div className="comanda-barra-info">
             {carrinho.length > 0 ? (

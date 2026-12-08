@@ -131,8 +131,7 @@ export default function IdentidadeVisualForm({ restaurant, onSaved }) {
       <div className="field">
         <label>Logo do restaurante</label>
         <p style={{ color: "var(--color-text-muted)", fontSize: "0.85rem", marginTop: -4 }}>
-          Aparece no lugar do ícone padrão no cabeçalho e na aba do navegador. Ideal: imagem
-          quadrada.
+          No cabeçalho e na aba do navegador. Ideal: imagem quadrada.
         </p>
         <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
           <div
@@ -147,7 +146,7 @@ export default function IdentidadeVisualForm({ restaurant, onSaved }) {
           />
           <input type="file" accept="image/*" onChange={(e) => handleFileChange(e, "logo")} />
           {(logoPreview || restaurant.logo_url) && (
-            <ConfirmButton onConfirm={() => handleRemove("logo")}>Remover</ConfirmButton>
+            <ConfirmButton onConfirm={() => handleRemove("logo")} confirmLabel="Remover o logo?">Remover</ConfirmButton>
           )}
         </div>
       </div>
@@ -155,7 +154,7 @@ export default function IdentidadeVisualForm({ restaurant, onSaved }) {
       <div className="field">
         <label>Cor principal</label>
         <p style={{ color: "var(--color-text-muted)", fontSize: "0.85rem", marginTop: -4 }}>
-          Usada no cabeçalho, botões e destaques do app.
+          Cabeçalho, botões e destaques.
         </p>
         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
           <input
@@ -180,8 +179,7 @@ export default function IdentidadeVisualForm({ restaurant, onSaved }) {
       <div className="field">
         <label>Imagem de fundo</label>
         <p style={{ color: "var(--color-text-muted)", fontSize: "0.85rem", marginTop: -4 }}>
-          Aparece de fundo nas telas do restaurante (foto do estabelecimento, textura da marca), no lugar
-          do degradê.
+          Uma foto no fundo das telas, no lugar do degradê.
         </p>
         {bgPreview && (
           <div
@@ -199,7 +197,7 @@ export default function IdentidadeVisualForm({ restaurant, onSaved }) {
         <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
           <input type="file" accept="image/*" onChange={(e) => handleFileChange(e, "background")} />
           {(bgPreview || restaurant.background_url) && (
-            <ConfirmButton onConfirm={() => handleRemove("background")}>Remover</ConfirmButton>
+            <ConfirmButton onConfirm={() => handleRemove("background")} confirmLabel="Remover a imagem?">Remover</ConfirmButton>
           )}
         </div>
       </div>

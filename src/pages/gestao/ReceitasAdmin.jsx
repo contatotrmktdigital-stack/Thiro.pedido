@@ -39,12 +39,12 @@ function ReceitasContent() {
       <div className="card">
         <h2>Receitas dos produtos</h2>
         <p style={{ color: "var(--color-text-muted)", marginTop: -8 }}>
-          Escolha um produto pra definir quais insumos ele usa e quanto de cada um.
+          Escolha o produto para definir os insumos.
         </p>
 
         {produtos.length === 0 ? (
           <p style={{ color: "var(--color-text-muted)" }}>
-            Nenhum produto cadastrado ainda. Cadastre produtos em "Gerenciar cardápio" primeiro.
+            Nenhum produto cadastrado ainda. Cadastre em Cardápio.
           </p>
         ) : (
           <table className="table-list">

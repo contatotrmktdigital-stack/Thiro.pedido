@@ -35,8 +35,7 @@ export default function CoresDoFundo({ corPrimaria, valor, onChange, disponivel 
     <div className="field">
       <label>Cores do fundo (degradê)</label>
       <p style={{ color: "var(--color-text-muted)", fontSize: "0.85rem", marginTop: -4 }}>
-        Aparecem no fundo das telas da equipe (início, garçom, cozinha, gestão e rádio) e no topo da tela que o
-        cliente vê ao ler o QR Code.
+        Fundo das telas da equipe e topo da tela do cliente.
       </p>
 
       {!disponivel ? (

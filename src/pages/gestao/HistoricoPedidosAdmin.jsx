@@ -136,7 +136,7 @@ function HistoricoContent({ funcionamento }) {
   return (
     <div>
       <p>
-        <Link to="/gestao/administracao">&larr; Voltar para a área de administração</Link>
+        <Link to="/gestao/administracao">&larr; Gestão</Link>
       </p>
 
       {error && <div className="error-box">{error}</div>}

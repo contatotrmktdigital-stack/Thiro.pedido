@@ -13,14 +13,11 @@ function IdentidadeVisualContent() {
   return (
     <div>
       <p>
-        <Link to="/gestao/administracao">&larr; Voltar para a área de administração</Link>
+        <Link to="/gestao/administracao">&larr; Gestão</Link>
       </p>
 
       <div className="card">
         <h2>Identidade visual</h2>
-        <p style={{ color: "var(--color-text-muted)", marginTop: -8 }}>
-          Personalize a aparência do app pra combinar com a marca do seu restaurante.
-        </p>
         <IdentidadeVisualForm restaurant={restaurant} onSaved={refreshProfile} />
       </div>
     </div>

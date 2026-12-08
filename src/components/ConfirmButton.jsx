@@ -4,6 +4,7 @@ export default function ConfirmButton({
   onConfirm,
   children,
   confirmLabel = "Tem certeza?",
+  aviso, // frase acima dos botões, para o que não dá para desfazer
   className = "btn-secondary",
   style,
   disabled,
@@ -12,7 +13,8 @@ export default function ConfirmButton({
 
   if (confirming) {
     return (
-      <span style={{ display: "inline-flex", gap: 6 }}>
+      <span className="confirmar">
+        {aviso && <span className="confirmar-aviso">{aviso}</span>}
         <button
           type="button"
           className="btn-primary btn-accent"

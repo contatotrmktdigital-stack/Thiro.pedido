@@ -94,7 +94,7 @@ function CardapioDigitalContent() {
   return (
     <div>
       <p>
-        <Link to="/gestao/administracao">&larr; Voltar para a Gestão</Link>
+        <Link to="/gestao/administracao">&larr; Gestão</Link>
       </p>
 
       {error && <div className="error-box">{error}</div>}
@@ -103,9 +103,7 @@ function CardapioDigitalContent() {
       <div className="card">
         <h2>Cardápio digital</h2>
         <p style={{ color: "var(--color-text-muted)", marginTop: -8 }}>
-          Quando o cliente escaneia o QR code da comanda, ele vê o consumo dele. Se o seu
-          cardápio é digital, ligue a opção abaixo e cole o link: aparece uma aba "Cardápio" que
-          abre direto nele. Se o seu cardápio é físico (impresso), deixe desligado.
+          Cardápio digital? Ligue e cole o link: o cliente abre pelo QR da comanda. Cardápio impresso? Deixe desligado.
         </p>
 
         <form onSubmit={handleSubmit}>

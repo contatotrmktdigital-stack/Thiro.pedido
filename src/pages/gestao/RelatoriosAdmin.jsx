@@ -7,7 +7,8 @@ import VerticalBars from "../../components/charts/VerticalBars";
 import ConfirmButton from "../../components/ConfirmButton";
 import { hojeString, diasAtras, inicioDoMes } from "../../lib/dateRanges";
 import { dataHoraNoFuso, diaMes, listaDeDias, partesNoFuso } from "../../lib/diaComercial";
-import { buscarVendas } from "../../lib/vendas";
+import { buscarVendas, faturamentoDe, totalPorForma } from "../../lib/vendas";
+import { avisar } from "../../lib/avisos";
 import { buscarEmLotes } from "../../lib/buscarTudo";
 import ComFuncionamento from "../../components/ComFuncionamento";
 import { LABEL_SETOR, totaisPorSetor } from "../../lib/setor";
@@ -113,7 +114,10 @@ function RelatoriosContent({ funcionamento }) {
     setError("");
     const { error: deleteError } = await supabase.from("comandas").delete().eq("id", comanda.id);
     if (deleteError) setError(deleteError.message);
-    else await loadRelatorio();
+    else {
+      avisar("Venda apagada");
+      await loadRelatorio();
+    }
   };
 
   const identificarComanda = (c) => {
@@ -126,10 +130,6 @@ function RelatoriosContent({ funcionamento }) {
     return <p>Carregando relatório...</p>;
   }
 
-  // O faturamento aqui é sempre valor_total MENOS o "10% da casa" (valor_taxa_servico no banco).
-  // Ver a tela "10% da casa" para o valor separado.
-  const faturamentoDe = (c) => Number(c.valor_total || 0) - Number(c.valor_taxa_servico || 0);
-
   const totalFaturado = comandas.reduce((soma, c) => soma + faturamentoDe(c), 0);
   const numeroComandas = comandas.length;
   const totalTroco = comandas.reduce((soma, c) => soma + Number(c.troco || 0), 0);
@@ -139,19 +139,7 @@ function RelatoriosContent({ funcionamento }) {
     .map((chave) => ({
       chave,
       label: LABEL_PAGAMENTO[chave],
-      // pagamento único: o faturamento inteiro; dividido: cada parte, proporcional ao faturamento da comanda
-      value:
-        comandas.filter((c) => c.forma_pagamento === chave).reduce((soma, c) => soma + faturamentoDe(c), 0) +
-        comandas
-          .filter((c) => c.forma_pagamento === "dividido" && Number(c.valor_total) > 0)
-          .reduce(
-            (soma, c) =>
-              soma +
-              (partesPorComanda[c.id] || [])
-                .filter((p) => p.forma === chave)
-                .reduce((s, p) => s + (Number(p.valor) * faturamentoDe(c)) / Number(c.valor_total), 0),
-            0
-          ),
+      value: totalPorForma(comandas, partesPorComanda, chave),
     }))
     .filter((item) => item.value > 0);
 
@@ -214,7 +202,7 @@ function RelatoriosContent({ funcionamento }) {
   return (
     <div>
       <p>
-        <Link to="/gestao/administracao">&larr; Voltar para a área de administração</Link>
+        <Link to="/gestao/administracao">&larr; Gestão</Link>
       </p>
 
       {error && <div className="error-box">{error}</div>}
@@ -255,15 +243,11 @@ function RelatoriosContent({ funcionamento }) {
       )}
 
       <p style={{ color: "var(--color-text-muted)", fontSize: "0.85rem" }}>
-        O faturamento abaixo não inclui o 10% da casa — veja o total dele em{" "}
-        <Link to="/gestao/administracao/caixinha">10% da casa</Link>.
+        Valores sem os 10% da casa. Veja em <Link to="/gestao/administracao/caixinha">10% da casa</Link>.
       </p>
 
       <div className="card">
         <h2>Baixar relatório</h2>
-        <p style={{ color: "var(--color-text-muted)", marginTop: -8, fontSize: "0.85rem" }}>
-          Baixa o período escolhido acima: resumo, vendas, formas de pagamento e produtos (Cozinha e Bar).
-        </p>
         <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
           <button className="btn-primary" disabled={Boolean(baixando)} onClick={() => handleBaixar("pdf")} style={{ width: "auto", padding: "10px 20px" }}>
             {baixando === "pdf" ? "Gerando PDF..." : "Baixar PDF"}
@@ -336,8 +320,7 @@ function RelatoriosContent({ funcionamento }) {
       <div className="card">
         <h2>Comandas fechadas no período</h2>
         <p style={{ color: "var(--color-text-muted)", marginTop: -8, fontSize: "0.85rem" }}>
-          Fechou alguma sem querer errada? Apague aqui — ela e o valor somem do faturamento na
-          hora.
+          Apagar tira a venda das contas e não tem volta.
         </p>
         {comandas.length === 0 ? (
           <p style={{ color: "var(--color-text-muted)" }}>Nenhuma comanda fechada no período.</p>
@@ -374,7 +357,7 @@ function RelatoriosContent({ funcionamento }) {
                   </td>
                   <td>{formatMoeda(faturamentoDe(c))}</td>
                   <td>
-                    <ConfirmButton onConfirm={() => handleApagarComanda(c)} confirmLabel="Apagar de vez?">
+                    <ConfirmButton onConfirm={() => handleApagarComanda(c)} confirmLabel="Apagar de vez?" aviso={`Venda de ${formatMoeda(faturamentoDe(c))}`}>
                       Apagar
                     </ConfirmButton>
                   </td>
@@ -408,7 +391,7 @@ function RelatoriosContent({ funcionamento }) {
             </small>
           </h2>
           <p style={{ color: "var(--color-text-muted)", marginTop: -8, fontSize: "0.85rem" }}>
-            Por quantidade vendida no período (valores dos produtos, sem o 10% da casa nem descontos).
+            Por quantidade. Valores sem o 10% e sem descontos.
           </p>
           <BarList items={rankingDoSetor(s)} valueFormatter={(v) => `${v} un`} />
         </div>

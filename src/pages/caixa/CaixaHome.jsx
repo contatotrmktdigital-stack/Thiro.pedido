@@ -76,7 +76,7 @@ function CaixaContent({ funcionamento }) {
       <div className="card">
         <h2>Comandas fechadas hoje</h2>
         <p style={{ color: "var(--color-text-muted)", marginTop: -8 }}>
-          Já foram pagas na mesa — clique numa delas pra ver a notinha.
+          Toque para ver a notinha.
         </p>
 
         {fechadasHoje.length === 0 ? (
@@ -126,10 +126,6 @@ function CaixaContent({ funcionamento }) {
 
       <div className="card">
         <h2>Comandas ainda abertas</h2>
-        <p style={{ color: "var(--color-text-muted)", marginTop: -8 }}>
-          O normal é fechar direto na mesa, pelo celular do garçom — isso aqui é só um resumo
-          de quem ainda não fechou.
-        </p>
 
         {abertas.length === 0 ? (
           <p style={{ color: "var(--color-text-muted)" }}>Nenhuma comanda aberta no momento.</p>

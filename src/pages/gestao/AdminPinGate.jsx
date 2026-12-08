@@ -34,15 +34,15 @@ function UnlockForm({ busy, onUnlock }) {
       <div className="auth-card">
         <div className="auth-logo">
           <div className="brand-mark">TP</div>
-          <h1>Área de administração</h1>
-          <p>Digite a senha extra de administração para continuar</p>
+          <h1>Gestão</h1>
+          <p>Digite a senha da gestão</p>
         </div>
 
         {error && <div className="error-box">{error}</div>}
 
         <form onSubmit={handleSubmit}>
           <div className="field">
-            <label htmlFor="pin">Senha de administração</label>
+            <label htmlFor="pin">Senha</label>
             <input
               id="pin"
               type="password"
@@ -54,7 +54,7 @@ function UnlockForm({ busy, onUnlock }) {
             />
           </div>
           <button className="btn-primary btn-accent" type="submit" disabled={busy}>
-            {busy ? "Verificando..." : "Desbloquear"}
+            {busy ? "Verificando..." : "Entrar"}
           </button>
         </form>
       </div>
@@ -81,14 +81,13 @@ function SetupForm({ busy, onSetup }) {
       <div className="auth-card">
         <div className="auth-logo">
           <div className="brand-mark">TP</div>
-          <h1>Crie a senha de administração</h1>
-          <p>Essa é a primeira vez aqui — defina uma segunda senha para proteger esta área</p>
+          <h1>Crie a senha da gestão</h1>
+          <p>Uma segunda senha para proteger a Gestão</p>
         </div>
 
         {error && <div className="error-box">{error}</div>}
         <div className="info-box">
-          Essa senha é diferente da senha de login. Guarde-a em um lugar seguro — ela vai ser
-          pedida toda vez que alguém entrar na área de administração.
+          Diferente da senha de login. Guarde bem: ela é pedida para entrar na Gestão.
         </div>
 
         <form onSubmit={handleSubmit}>

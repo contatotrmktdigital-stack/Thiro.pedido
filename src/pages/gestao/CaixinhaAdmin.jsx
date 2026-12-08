@@ -53,7 +53,7 @@ function CaixinhaContent({ funcionamento }) {
   return (
     <div>
       <p>
-        <Link to="/gestao/administracao">&larr; Voltar para a área de administração</Link>
+        <Link to="/gestao/administracao">&larr; Gestão</Link>
       </p>
 
       {error && <div className="error-box">{error}</div>}
@@ -61,9 +61,7 @@ function CaixinhaContent({ funcionamento }) {
       <div className="card">
         <h2>10% da casa</h2>
         <p style={{ color: "var(--color-text-muted)", marginTop: -8 }}>
-          Total do 10% da casa cobrado dos clientes no período. Ele é calculado sobre o valor dos
-          produtos já com o desconto de fidelidade e fica separado do faturamento dos produtos nos
-          relatórios.
+          Os 10% cobrados no período. Ficam fora das vendas nos relatórios.
         </p>
 
         <div className="inline-form">

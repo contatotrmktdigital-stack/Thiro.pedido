@@ -3,6 +3,25 @@ import { supabase } from "./supabaseClient";
 import { buscarTudo } from "./buscarTudo";
 import { diaDaVenda, janelaDeBusca } from "./diaComercial";
 
+// Faturamento = valor pago menos o 10% da casa (o 10% aparece à parte).
+export const faturamentoDe = (c) => Number(c.valor_total || 0) - Number(c.valor_taxa_servico || 0);
+
+// Total de uma forma de pagamento. Pagamento dividido conta cada parte, proporcional ao faturamento.
+export function totalPorForma(comandas, partesPorComanda, forma) {
+  const unicas = comandas.filter((c) => c.forma_pagamento === forma).reduce((soma, c) => soma + faturamentoDe(c), 0);
+  const divididas = comandas
+    .filter((c) => c.forma_pagamento === "dividido" && Number(c.valor_total) > 0)
+    .reduce(
+      (soma, c) =>
+        soma +
+        (partesPorComanda[c.id] || [])
+          .filter((p) => p.forma === forma)
+          .reduce((s, p) => s + (Number(p.valor) * faturamentoDe(c)) / Number(c.valor_total), 0),
+      0
+    );
+  return unicas + divididas;
+}
+
 const semColuna = (error) => Boolean(error?.message?.includes("data_relatorio"));
 
 // campos: colunas de "comandas" (precisa ter id e fechada_at). filtrar: filtro extra opcional.

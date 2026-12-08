@@ -214,8 +214,7 @@ export default function GarcomHome() {
         {tipo === "mesa" &&
           (comandasFisicas.length === 0 ? (
             <p style={{ color: "var(--color-text-muted)" }}>
-              Nenhuma comanda física cadastrada ainda. Peça para a gestão cadastrar em Área de
-              administração &rarr; Comandas físicas.
+              Nenhuma comanda física. Peça à gestão para cadastrar.
             </p>
           ) : comandasFisicasLivres.length === 0 ? (
             <p style={{ color: "var(--color-text-muted)" }}>
@@ -297,7 +296,7 @@ export default function GarcomHome() {
       {comandasAbertas.length === 0 ? (
         <div className="card">
           <p style={{ color: "var(--color-text-muted)", margin: 0 }}>
-            Nenhuma comanda aberta no momento. Toque em "Nova comanda" para começar.
+            Nenhuma comanda aberta. Toque em "Nova comanda".
           </p>
         </div>
       ) : (

@@ -38,7 +38,7 @@ export default function SuperAdminRestauranteVisual() {
           <h2>Identidade visual — {restaurant.name}</h2>
           <p style={{ color: "var(--color-text-muted)", marginTop: -8 }}>
             Personalize a aparência do app desse restaurante. Ele também pode ajustar isso por
-            conta própria em Área de administração &rarr; Identidade visual.
+            conta própria em Gestão &rarr; Identidade visual.
           </p>
           <IdentidadeVisualForm restaurant={restaurant} onSaved={loadRestaurant} />
         </div>

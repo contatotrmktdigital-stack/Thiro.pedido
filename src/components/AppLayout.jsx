@@ -6,6 +6,7 @@ import { buildStaffThemeVars } from "../lib/theme";
 import { corValida, DEGRADE_2_PADRAO } from "../lib/cores";
 import { carregarFontes } from "../lib/fontes";
 import SinoChamados from "./SinoChamados";
+import Avisos from "./Avisos";
 import Icone from "./Icone";
 import { RadioProvider, useRadio } from "../context/RadioContext";
 
@@ -145,6 +146,7 @@ function LayoutInterno() {
       )}
 
       <AvisoSomRadio />
+      <Avisos />
 
       <main
         className={`page-content${telaCheia ? " page-content--cheia" : ""}${areaGarcom ? " page-content--garcom" : ""}`}
