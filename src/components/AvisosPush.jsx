@@ -6,12 +6,13 @@ import Icone from "./Icone";
 
 function areaDaRota(pathname) {
   if (pathname.startsWith("/cozinha")) return "cozinha";
+  if (pathname.startsWith("/bar")) return "bar";
   if (pathname.startsWith("/gestao") && pathname !== "/gestao") return "gestao";
   return "garcom";
 }
 
-// Liga/desliga os avisos (push) NESTE aparelho. O aviso é por área: quem ativa na tela da Cozinha
-// recebe pedidos novos; na do Garçom/Gestão recebe os chamados dos clientes.
+// Liga/desliga os avisos (push) NESTE aparelho. O aviso é por área: quem ativa na tela da Cozinha ou do Bar
+// recebe os pedidos novos dela; na do Garçom/Gestão recebe os chamados dos clientes.
 export default function AvisosPush() {
   const { restaurant } = useAuth();
   const { pathname } = useLocation();

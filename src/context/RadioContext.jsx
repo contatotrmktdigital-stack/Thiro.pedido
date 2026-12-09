@@ -7,7 +7,7 @@ import { useAuth } from "./AuthContext";
 // então continua ligada quando a pessoa troca de tela (ex.: o garçom segue ouvindo a cozinha).
 //
 // Quando conecta:
-//  - a Cozinha conecta sozinha enquanto a tela da Cozinha está aberta (se a chavinha estiver ligada);
+//  - a Cozinha (e o Bar) conecta sozinha enquanto a tela está aberta (se a chavinha estiver ligada);
 //  - qualquer pessoa pode ligar o rádio na tela "Rádio" e ele fica ligado neste aparelho.
 const RadioContext = createContext(null);
 
@@ -35,6 +35,7 @@ function gravar(chave, valor) {
 
 function areaDaRota(pathname) {
   if (pathname.startsWith("/cozinha")) return "cozinha";
+  if (pathname.startsWith("/bar")) return "bar";
   if (pathname.startsWith("/gestao") && pathname !== "/gestao") return "gestao";
   if (pathname.startsWith("/garcom") || pathname.startsWith("/caixa")) return "garcom";
   return null;
@@ -68,7 +69,7 @@ export function RadioProvider({ children }) {
     }
   }, [pathname]);
 
-  const naCozinha = pathname.startsWith("/cozinha");
+  const naCozinha = pathname.startsWith("/cozinha") || pathname.startsWith("/bar");
   const logado = Boolean(session?.access_token) && Boolean(profile);
   const deveConectar = logado && (ativo || (naCozinha && cozinhaLigada));
 
@@ -227,7 +228,7 @@ export function RadioProvider({ children }) {
     const room = roomRef.current;
     if (!room || status !== "online") return;
     room.localParticipant.setMetadata(JSON.stringify({ area })).catch(() => {});
-    room.localParticipant.setName(area === "cozinha" ? "Cozinha" : area === "gestao" ? "Gestão" : "Garçom").catch(() => {});
+    room.localParticipant.setName(area === "cozinha" ? "Cozinha" : area === "bar" ? "Bar" : area === "gestao" ? "Gestão" : "Garçom").catch(() => {});
   }, [area, status]);
 
   const ligar = useCallback(() => {

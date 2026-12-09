@@ -9,13 +9,15 @@ import SinoChamados from "./SinoChamados";
 import Avisos from "./Avisos";
 import Icone from "./Icone";
 import { RadioProvider, useRadio } from "../context/RadioContext";
+import { useBarSeparado } from "../lib/useBarSeparado";
 
-// O login do restaurante (papel "gestao") entra numa área por vez: Garçom, Cozinha ou Gestão.
+// O login do restaurante (papel "gestao") entra numa área por vez: Garçom, Cozinha, Bar ou Gestão.
 // Os atalhos ficam sempre no topo, pra trocar sem passar pela tela inicial.
 function areaAtual(pathname) {
   if (pathname.startsWith("/garcom")) return "garcom";
   if (pathname.startsWith("/cozinha")) return "cozinha";
   if (pathname.startsWith("/caixa")) return "garcom";
+  if (pathname.startsWith("/bar")) return "bar";
   if (pathname.startsWith("/radio")) return "radio";
   if (pathname.startsWith("/gestao") && pathname !== "/gestao") return "gestao";
   return null;
@@ -59,6 +61,7 @@ function LayoutInterno() {
     pathname.startsWith("/garcom") || pathname.startsWith("/gestao/pedidos") || pathname.startsWith("/caixa");
   const area = areaAtual(pathname);
   const loginUnico = profile?.role === "gestao";
+  const barSeparado = useBarSeparado(restaurant);
 
   useEffect(carregarFontes, []);
 
@@ -138,6 +141,11 @@ function LayoutInterno() {
           <NavLink to="/cozinha" className={`area-chip${area === "cozinha" ? " ativa" : ""}`}>
             Cozinha
           </NavLink>
+          {barSeparado && (
+            <NavLink to="/bar" className={`area-chip${area === "bar" ? " ativa" : ""}`}>
+              Bar
+            </NavLink>
+          )}
           <NavLink to="/gestao/administracao" className={`area-chip${area === "gestao" ? " ativa" : ""}`}>
             Gestão
           </NavLink>
@@ -151,7 +159,7 @@ function LayoutInterno() {
       <main
         className={`page-content${telaCheia ? " page-content--cheia" : ""}${areaGarcom ? " page-content--garcom" : ""}`}
       >
-        <Outlet />
+        <Outlet context={{ barSeparado }} />
       </main>
     </div>
   );

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useParams, Link } from "react-router-dom";
+import { useParams, Link, useOutletContext } from "react-router-dom";
 import { supabase } from "../../lib/supabaseClient";
 import { useAuth } from "../../context/AuthContext";
 import ConfirmButton from "../../components/ConfirmButton";
@@ -35,6 +35,7 @@ const LABEL_PAGAMENTO = {
 
 export default function ComandaGarcom() {
   const { comandaId } = useParams();
+  const { barSeparado } = useOutletContext();
   const { restaurant } = useAuth();
   const { origem, basePedidos } = useOrigem();
   const { config: cfgImpressao } = useImpressaoConfig();
@@ -219,7 +220,8 @@ export default function ComandaGarcom() {
     }
     const enviados = carrinho.reduce((soma, l) => soma + l.quantidade, 0);
     setCarrinho([]);
-    avisar(enviados === 1 ? "1 item enviado para a cozinha" : `${enviados} itens enviados para a cozinha`);
+    const destino = barSeparado ? "" : " para a cozinha";
+    avisar(enviados === 1 ? `1 item enviado${destino}` : `${enviados} itens enviados${destino}`);
     await loadTudo();
   };
 
@@ -820,7 +822,7 @@ export default function ComandaGarcom() {
           >
             <h2 style={{ marginTop: 0 }}>Remover da conta</h2>
             <p style={{ color: "var(--color-text-muted)", marginTop: -8 }}>
-              {itemParaRemover.quantidade}x {itemParaRemover.nome_produto} já foi feito pela cozinha.
+              {itemParaRemover.quantidade}x {itemParaRemover.nome_produto} já foi preparado.
               Peça a senha da gestão para remover.
             </p>
             {erroSenhaRemocao && <div className="error-box">{erroSenhaRemocao}</div>}
@@ -1006,7 +1008,7 @@ export default function ComandaGarcom() {
           {carrinho.length > 0 && (
             <div className="card">
               <h2>Itens a enviar ({carrinho.length})</h2>
-              <p style={{ color: "var(--color-text-muted)", marginTop: -8 }}>Ainda não foi para a cozinha.</p>
+              <p style={{ color: "var(--color-text-muted)", marginTop: -8 }}>Ainda não foi enviado.</p>
               <table className="table-list">
                 <thead>
                   <tr>
@@ -1089,7 +1091,7 @@ export default function ComandaGarcom() {
 
               {carrinho.length > 0 ? (
                 <p style={{ color: "var(--color-red-700)", fontWeight: 600 }}>
-                  Envie o pedido para a cozinha antes de fechar.
+                  Envie o pedido antes de fechar.
                 </p>
               ) : revisandoFechamento && (
                 <div className="fechamento-grade">
@@ -1297,7 +1299,7 @@ export default function ComandaGarcom() {
                 <div style={{ marginTop: 20, paddingTop: 16, borderTop: "1px solid var(--color-border)" }}>
                   <h3 style={{ margin: "0 0 4px", fontSize: "1rem" }}>Valor avulso</h3>
                   <p style={{ color: "var(--color-text-muted)", fontSize: "0.85rem", margin: "0 0 10px" }}>
-                    Entra na conta e não vai para a cozinha.
+                    Entra na conta e não vai para preparo.
                   </p>
                   <div className="inline-form" style={{ marginBottom: 0 }}>
                     <div className="field">
@@ -1368,7 +1370,7 @@ export default function ComandaGarcom() {
               disabled={enviando}
               onClick={handleEnviarParaCozinha}
             >
-              {enviando ? "Enviando..." : "Enviar para a cozinha"}
+              {enviando ? "Enviando..." : barSeparado ? "Enviar pedido" : "Enviar para a cozinha"}
             </button>
           ) : (
             <button

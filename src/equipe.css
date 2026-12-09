@@ -1626,3 +1626,86 @@
 .equipe .card > div:has(> .table-list) {
   overflow-x: auto;
 }
+
+/* ---------- Bar separado ---------- */
+.equipe .inicio-bar {
+  --luz: color-mix(in srgb, var(--degrade-1), var(--degrade-2));
+  animation-delay: 0.12s;
+}
+
+.equipe .inicio-blocos.tres {
+  grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr));
+}
+
+.equipe .cardapio-abas {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.equipe .cardapio-abas button {
+  padding: 9px 18px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--color-text-muted);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.equipe .cardapio-abas button.ativa {
+  border-color: var(--color-blue-700);
+  background: var(--color-blue-700);
+  color: var(--sobre-acento);
+}
+
+.equipe .setores-troca {
+  margin-bottom: 16px;
+}
+
+.equipe .setores-colunas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(20rem, 100%), 1fr));
+  align-items: start;
+  gap: 0 16px;
+}
+
+.equipe .setores-total {
+  margin-left: 6px;
+  color: var(--color-text-muted);
+  font-family: var(--mono);
+  font-weight: 400;
+}
+
+.equipe .setores-grupo h3 {
+  margin: 16px 0 4px;
+  color: var(--color-text-muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.equipe .setores-grupo ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.equipe .setores-grupo li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.equipe .setores-grupo li button {
+  flex: none;
+  width: auto;
+  padding: 6px 12px;
+  font-size: 0.82rem;
+  white-space: nowrap;
+}

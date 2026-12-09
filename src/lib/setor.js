@@ -1,5 +1,12 @@
-// Setor que prepara o produto. Serve para separar relatórios e histórico (a fila da cozinha é uma só).
+// Setor que prepara o produto: separa relatórios, histórico e, se o restaurante ligar, a tela do Bar.
 export const LABEL_SETOR = { cozinha: "Cozinha", bar: "Bar" };
+
+// Com o Bar separado, cada tela vê só o que é seu; sem separar, a Cozinha vê tudo.
+// Item sem setor (valor avulso) é da Cozinha.
+export function itensDaTela(itens, tela, barSeparado) {
+  if (!barSeparado) return itens;
+  return itens.filter((i) => (i.setor === "bar") === (tela === "bar"));
+}
 
 // Sugestão a partir do nome da categoria: Bebidas, Drinks e Doses vão para o Bar; o resto, Cozinha.
 export function sugerirSetor(nomeCategoria) {

@@ -1,13 +1,14 @@
 import { supabase } from "./supabaseClient";
 
-// Busca o restaurante junto com as cores do degradê. Se o banco ainda não tiver essas colunas
-// (SQL 045 não rodado), busca sem elas: o app continua funcionando com o fundo padrão.
+// Colunas criadas por SQLs mais novos. Se o banco ainda não tiver alguma (SQL não rodado), tenta
+// com menos: o app continua funcionando, só sem aquela novidade.
+const EXTRAS = [", cor_degrade_1, cor_degrade_2, bar_separado", ", cor_degrade_1, cor_degrade_2", ""];
+
 export async function buscarRestaurante(id, colunas) {
-  const completa = await supabase
-    .from("restaurants")
-    .select(`${colunas}, cor_degrade_1, cor_degrade_2`)
-    .eq("id", id)
-    .single();
-  if (!completa.error) return completa;
-  return supabase.from("restaurants").select(colunas).eq("id", id).single();
+  let resposta;
+  for (const extra of EXTRAS) {
+    resposta = await supabase.from("restaurants").select(colunas + extra).eq("id", id).single();
+    if (!resposta.error) break;
+  }
+  return resposta;
 }

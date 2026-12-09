@@ -112,7 +112,16 @@ export default function App() {
                 path="/cozinha"
                 element={
                   <ProtectedRoute allowedRoles={["cozinha", "gestao"]}>
-                    <CozinhaHome />
+                    <CozinhaHome key="cozinha" tela="cozinha" />
+                  </ProtectedRoute>
+                }
+              />
+
+              <Route
+                path="/bar"
+                element={
+                  <ProtectedRoute allowedRoles={["cozinha", "gestao"]}>
+                    <CozinhaHome key="bar" tela="bar" />
                   </ProtectedRoute>
                 }
               />

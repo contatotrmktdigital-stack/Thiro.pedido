@@ -6,7 +6,7 @@
 import crypto from "node:crypto";
 import webpush from "web-push";
 
-const URL_POR_AREA = { garcom: "/garcom", cozinha: "/cozinha", gestao: "/gestao" };
+const URL_POR_AREA = { garcom: "/garcom", cozinha: "/cozinha", bar: "/bar", gestao: "/gestao" };
 
 function segredoConfere(recebido) {
   const esperado = process.env.PUSH_SECRET || "";

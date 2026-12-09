@@ -16,7 +16,7 @@ function lerNomeGarcom() {
 }
 
 const ERROS = {
-  item_na_cozinha: "Esse item ainda está na cozinha. Só dá para mover ele inteiro, ou espere ficar pronto para dividir.",
+  item_na_cozinha: "Esse item ainda está sendo preparado. Só dá para mover ele inteiro, ou espere ficar pronto para dividir.",
   so_uma_unidade: "Dividir igualmente só vale para 1 unidade. Use “Mover unidades”.",
   destino_nao_encontrado: "Não encontramos a comanda de destino.",
   destino_fechado: "A comanda de destino já foi fechada.",
@@ -176,7 +176,7 @@ export default function DividirItem({ item, comandaId, onClose, onDone }) {
               onChange={(e) => setQuantidade(e.target.value)}
             />
             {!feito && (
-              <small className="di-dica">Esse item ainda está na cozinha: só dá para mover ele inteiro.</small>
+              <small className="di-dica">Esse item ainda está sendo preparado: só dá para mover ele inteiro.</small>
             )}
           </div>
         )}

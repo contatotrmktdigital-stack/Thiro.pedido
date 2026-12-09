@@ -9,7 +9,7 @@
 import crypto from "node:crypto";
 import { AccessToken } from "livekit-server-sdk";
 
-const AREAS = { garcom: "Garçom", cozinha: "Cozinha", gestao: "Gestão" };
+const AREAS = { garcom: "Garçom", cozinha: "Cozinha", bar: "Bar", gestao: "Gestão" };
 
 async function supabaseGet(caminho, token) {
   const base = process.env.VITE_SUPABASE_URL;

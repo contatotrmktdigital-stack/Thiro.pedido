@@ -3,13 +3,14 @@ import { supabase } from "../../lib/supabaseClient";
 import { liberarSomNoPrimeiroToque, tocarSom } from "../../lib/som";
 import AvisosPush from "../../components/AvisosPush";
 import { useRadio } from "../../context/RadioContext";
-import { Link } from "react-router-dom";
+import { Link, Navigate, useOutletContext } from "react-router-dom";
 import { usePushToTalk } from "../../lib/usePushToTalk";
 import Icone from "../../components/Icone";
 import Equalizador from "../../components/Equalizador";
 import { MINUTOS_AMARELO, MINUTOS_ATRASO, MINUTOS_BARRA_CHEIA } from "../../lib/tempoPedido";
+import { itensDaTela } from "../../lib/setor";
 
-// Apertar para falar direto da tela da Cozinha (a cozinha fica o dia todo aqui).
+// Apertar para falar direto da tela da Cozinha ou do Bar (o aparelho fica o dia todo aqui).
 function FalarDaCozinha() {
   const { parar, aoApertarBotao, falando, conectado } = usePushToTalk({ ignorarBotoes: true });
   if (!conectado) return null;
@@ -76,7 +77,7 @@ function labelAtendimento(comanda) {
   return comanda.cliente_nome ? `Delivery · ${comanda.cliente_nome}` : "Delivery";
 }
 
-function Coluna({ titulo, itens, agora, busyId, saindo, chegaram, onAvancar, vazio, visivel }) {
+function Coluna({ titulo, itens, agora, busyId, saindo, chegaram, onAvancar, vazio, visivel, marcarBar }) {
   return (
     <section className={`cozinha-coluna${visivel ? "" : " oculta"}`}>
       <h2 className="cozinha-coluna-titulo">
@@ -110,7 +111,7 @@ function Coluna({ titulo, itens, agora, busyId, saindo, chegaram, onAvancar, vaz
                 </div>
                 <p className="cozinha-card-item">
                   {item.quantidade}x {item.nome_produto}
-                  {item.setor === "bar" && <span className="cozinha-bar-tag">Bar</span>}
+                  {marcarBar && item.setor === "bar" && <span className="cozinha-bar-tag">Bar</span>}
                 </p>
                 {item.observacao && (
                   <p className="cozinha-card-obs">
@@ -134,8 +135,11 @@ function Coluna({ titulo, itens, agora, busyId, saindo, chegaram, onAvancar, vaz
   );
 }
 
-export default function CozinhaHome() {
+// A mesma tela serve a Cozinha e o Bar: muda só quais itens aparecem.
+export default function CozinhaHome({ tela = "cozinha" }) {
   const radio = useRadio();
+  const { barSeparado } = useOutletContext();
+  const ehBar = tela === "bar";
   const [itens, setItens] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -163,7 +167,7 @@ export default function CozinhaHome() {
 
     if (fetchError) setError(fetchError.message);
     else {
-      const lista = data || [];
+      const lista = itensDaTela(data || [], tela, barSeparado);
       // Bipe com a página aberta quando chega item novo (o aviso com o site fechado é o push).
       const pendentes = lista.filter((i) => i.status === "pendente");
       if (conhecidos.current === null) {
@@ -179,13 +183,15 @@ export default function CozinhaHome() {
       setItens(lista);
     }
     setLoading(false);
-  }, []);
+  }, [tela, barSeparado]);
 
   useEffect(() => {
+    // Mudou o que esta tela mostra: o que já estava na fila não é "pedido novo".
+    conhecidos.current = null;
     loadItens();
 
     const channel = supabase
-      .channel("cozinha-comanda-itens")
+      .channel(`${tela}-comanda-itens`)
       .on("postgres_changes", { event: "*", schema: "public", table: "comanda_itens" }, () => {
         loadItens();
       })
@@ -197,7 +203,7 @@ export default function CozinhaHome() {
       supabase.removeChannel(channel);
       soltarSom();
     };
-  }, [loadItens]);
+  }, [loadItens, tela]);
 
   useEffect(() => {
     const timer = setInterval(() => setAgora(Date.now()), 1000);
@@ -229,6 +235,10 @@ export default function CozinhaHome() {
     setSaindo(null);
   };
 
+  if (ehBar && !barSeparado) {
+    return <Navigate to="/cozinha" replace />;
+  }
+
   if (loading) {
     return <p>Carregando pedidos...</p>;
   }
@@ -249,7 +259,7 @@ export default function CozinhaHome() {
       <div className="cozinha-resumo">
         <div>
           <div className="cozinha-titulo">
-            <h1>Cozinha</h1>
+            <h1>{ehBar ? "Bar" : "Cozinha"}</h1>
             <span className={`ao-vivo${aoVivo ? " ligado" : ""}`}>
               <i />
               {aoVivo ? "ao vivo" : "conectando"}
@@ -278,7 +288,7 @@ export default function CozinhaHome() {
           <label className="radio-cozinha">
             <input type="checkbox" checked={radio.cozinhaLigada} onChange={(e) => radio.setCozinhaLigada(e.target.checked)} />
             <span>
-              Rádio da cozinha{" "}
+              {ehBar ? "Rádio do bar" : "Rádio da cozinha"}{" "}
               {radio.cozinhaLigada
                 ? radio.conectado
                   ? "ligado ✓"
@@ -325,6 +335,7 @@ export default function CozinhaHome() {
           onAvancar={handleAvancar}
           vazio="Nenhum pedido novo. Assim que o garçom enviar, aparece aqui."
           visivel={aba === "novos"}
+          marcarBar={!barSeparado}
         />
         <Coluna
           titulo="Em preparo"
@@ -336,6 +347,7 @@ export default function CozinhaHome() {
           onAvancar={handleAvancar}
           vazio="Nada em preparo no momento."
           visivel={aba === "preparo"}
+          marcarBar={!barSeparado}
         />
       </div>
     </div>

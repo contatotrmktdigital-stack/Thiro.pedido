@@ -1323,6 +1323,17 @@ de terceiros) também poderão usar, cada um com dados 100% isolados dos demais.
       Textos curtos: manter assim em tela nova. Testado no navegador com banco de mentira (computador e
       375 px); não testado com o banco real.
 
+- [x] **Tela separada para o Bar (08/12).** Pedido do dono antes da Fase 5. Cada restaurante liga em
+      **Gestão › Cardápio › aba "Cozinha e Bar"** (`restaurants.bar_separado`, padrão **desligado** = tudo na
+      Cozinha, como antes). Ligado: rota **/bar** (mesma tela da Cozinha, `CozinhaHome tela="bar"`), aba "Bar" no
+      topo, bloco Bar na tela inicial, Cozinha sem os itens do Bar (item sem setor é da Cozinha), botão do garçom
+      vira "Enviar pedido", avisos push por setor (área `bar`) e nome "Bar" no rádio. A mesma aba tem as duas
+      listas de produtos com um toque para mudar de lado (vale para os próximos pedidos). Valor lido do login e
+      reconferido a cada 60 s (`useBarSeparado`, passado pelo `Outlet context` do `AppLayout`). SQL
+      `047_tela_do_bar.sql` (aditivo; troca a regra de áreas do push e a função do aviso de pedido novo) e
+      `048_dils_sucos_na_cozinha.sql` (só Dil's: sucos são feitos pela cozinha). Substitui a antiga "Opção A:
+      fila única". Aparelho que já tinha avisos ligados e virar o do bar precisa desligar e ligar de novo na aba Bar.
+
 ## Como trabalhar neste projeto
 
 - O usuário (Thiago) não é técnico — explique passos em português simples, sem jargão

@@ -5,7 +5,7 @@ import Icone from "../../components/Icone";
 import Equalizador from "../../components/Equalizador";
 
 const CHAVE_AVISO = "thiro-radio-aviso-visto";
-const NOME_AREA = { garcom: "Garçom", cozinha: "Cozinha", gestao: "Gestão" };
+const NOME_AREA = { garcom: "Garçom", cozinha: "Cozinha", bar: "Bar", gestao: "Gestão" };
 
 function avisoJaVisto() {
   try {

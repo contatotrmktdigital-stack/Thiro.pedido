@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useOutletContext } from "react-router-dom";
 import { supabase } from "../../lib/supabaseClient";
 import { useRadio } from "../../context/RadioContext";
 import { MINUTOS_AMARELO, MINUTOS_ATRASO } from "../../lib/tempoPedido";
 import Icone from "../../components/Icone";
+import { itensDaTela } from "../../lib/setor";
 
 const MAX_MESAS = 12;
 
@@ -18,7 +19,7 @@ function useMovimento() {
       supabase.from("comandas").select("id, tipo, mesa_numero, created_at").eq("status", "aberta").order("created_at"),
       supabase
         .from("comanda_itens")
-        .select("id, created_at, comandas!inner(id)")
+        .select("id, setor, created_at, comandas!inner(id)")
         .in("status", ["pendente", "preparo"])
         .order("created_at"),
     ]);
@@ -79,13 +80,53 @@ function faixas(fila, agora) {
   ];
 }
 
+// Um bloco por fila de preparo (Cozinha e, quando separado, Bar).
+function BlocoFila({ para, classe, nome, fila, agora }) {
+  const tempos = faixas(fila || [], agora);
+  const maisAntigo = fila?.length ? Math.min(...fila.map((i) => new Date(i.created_at).getTime())) : null;
+
+  return (
+    <Link to={para} className={`inicio-bloco ${classe}`}>
+      <span className="inicio-cabeca">
+        <span className="inicio-nome">{nome}</span>
+        <Icone nome="seta" tamanho={24} />
+      </span>
+      <span className="inicio-total">
+        <b key={fila?.length}>{fila?.length ?? "–"}</b>
+        <span>{fila?.length === 1 ? "pedido na fila" : "pedidos na fila"}</span>
+        {maisAntigo && (
+          <span className="inicio-antigo">
+            mais antigo <strong>{relogio(agora - maisAntigo)}</strong>
+          </span>
+        )}
+      </span>
+      <span className="inicio-tempos">
+        <span className="inicio-barra" aria-hidden="true">
+          {tempos.map((t) => t.n > 0 && <i key={t.cor} className={t.cor} style={{ flexGrow: t.n }} />)}
+        </span>
+        <span className="inicio-legendas">
+          {fila?.length === 0 ? (
+            <em>Fila vazia.</em>
+          ) : (
+            tempos.map((t) => (
+              <span key={t.cor} className={t.cor}>
+                <b>{fila ? t.n : "–"}</b> {t.texto}
+              </span>
+            ))
+          )}
+        </span>
+      </span>
+    </Link>
+  );
+}
+
 export default function GestaoHome() {
   const { comandas, fila } = useMovimento();
   const agora = useAgora();
   const radio = useRadio();
+  const { barSeparado } = useOutletContext();
   const hoje = new Date(agora);
-  const tempos = faixas(fila || [], agora);
-  const maisAntigo = fila?.length ? Math.min(...fila.map((i) => new Date(i.created_at).getTime())) : null;
+  const daFila = (tela) => (fila ? itensDaTela(fila, tela, barSeparado) : null);
 
   return (
     <div className="inicio">
@@ -105,7 +146,7 @@ export default function GestaoHome() {
         </Link>
       </div>
 
-      <div className="inicio-blocos">
+      <div className={`inicio-blocos${barSeparado ? " tres" : ""}`}>
         <Link to="/garcom" className="inicio-bloco inicio-garcom">
           <span className="inicio-cabeca">
             <span className="inicio-nome">Garçom</span>
@@ -124,37 +165,8 @@ export default function GestaoHome() {
           </span>
         </Link>
 
-        <Link to="/cozinha" className="inicio-bloco inicio-cozinha">
-          <span className="inicio-cabeca">
-            <span className="inicio-nome">Cozinha</span>
-            <Icone nome="seta" tamanho={24} />
-          </span>
-          <span className="inicio-total">
-            <b key={fila?.length}>{fila?.length ?? "–"}</b>
-            <span>{fila?.length === 1 ? "pedido na fila" : "pedidos na fila"}</span>
-            {maisAntigo && (
-              <span className="inicio-antigo">
-                mais antigo <strong>{relogio(agora - maisAntigo)}</strong>
-              </span>
-            )}
-          </span>
-          <span className="inicio-tempos">
-            <span className="inicio-barra" aria-hidden="true">
-              {tempos.map((t) => t.n > 0 && <i key={t.cor} className={t.cor} style={{ flexGrow: t.n }} />)}
-            </span>
-            <span className="inicio-legendas">
-              {fila?.length === 0 ? (
-                <em>Fila vazia.</em>
-              ) : (
-                tempos.map((t) => (
-                  <span key={t.cor} className={t.cor}>
-                    <b>{fila ? t.n : "–"}</b> {t.texto}
-                  </span>
-                ))
-              )}
-            </span>
-          </span>
-        </Link>
+        <BlocoFila para="/cozinha" classe="inicio-cozinha" nome="Cozinha" fila={daFila("cozinha")} agora={agora} />
+        {barSeparado && <BlocoFila para="/bar" classe="inicio-bar" nome="Bar" fila={daFila("bar")} agora={agora} />}
       </div>
 
       <Link to="/gestao/administracao" className="inicio-gestao">
