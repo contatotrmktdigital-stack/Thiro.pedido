@@ -1335,9 +1335,9 @@ de terceiros) também poderão usar, cada um com dados 100% isolados dos demais.
       fila única". Aparelho que já tinha avisos ligados e virar o do bar precisa desligar e ligar de novo na aba Bar.
 
 - [x] **Nova marca: ALP.pdv — Soluções Inteligentes (14/12).** O sistema deixou de se chamar Thiro.pedido.
-      Cores da logo (`lib/theme.js`, `ALP`): laranja `#f47824`, azul-marinho `#0a2842`. Artes em `public/`
-      (`alp-simbolo.png`, `alp-logo-negativa.png`, `logo.png`, `logo-simbolo.png` = ícone, `alp-compartilhar.png`),
-      vindas de `Downloads/agencia-marketing/public/marca`. Restaurante **sem cor, degradê ou imagem próprios**
+      Cores da logo (`lib/theme.js`, `ALP`): laranja `#f47824`, azul-marinho `#0a2842`. **Logo do sistema (opção escolhida pelo dono): ALP + notinha com visto.** Artes em `public/`
+      (`alp-logo-negativa.png`, `logo.png`, `logo-simbolo.png` = ícone, `alp-compartilhar.png`),
+      desenhadas em vetor a partir da logo ALP (`Downloads/agencia-marketing/public/marca`). Restaurante **sem cor, degradê ou imagem próprios**
       (`usaVisualAlp`) usa o visual ALP (fundo marinho, classe `.equipe.alp`); quem personalizou continua igual.
       O azul antigo `#1d4ed8` gravado no banco conta como "não escolheu" (`corEscolhida`); salvar sem cor própria
       grava vazio. Gestão › Identidade visual ganhou **temas prontos** (`TEMAS` em `lib/cores.js`).

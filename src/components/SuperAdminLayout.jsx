@@ -21,7 +21,7 @@ export default function SuperAdminLayout() {
       <header className="sa-top">
         <Link to="/superadmin" className="sa-brand">
           <span className="sa-brand-mark">
-            <img src="/alp-simbolo.png" alt="" />
+            <img src="/logo-simbolo.png" alt="" />
           </span>
           <span>ALP.pdv</span>
           <span className="sa-badge">Painel do dono</span>

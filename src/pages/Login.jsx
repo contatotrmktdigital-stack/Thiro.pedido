@@ -39,7 +39,7 @@ export default function Login() {
     <div className="lg">
       <aside className="lg-side">
         <Link to="/" className="lg-brand">
-          <span className="lg-brand-mark"><img src="/alp-simbolo.png" alt="" /></span>
+          <span className="lg-brand-mark"><img src="/logo-simbolo.png" alt="" /></span>
           <span>ALP.pdv</span>
         </Link>
 
@@ -78,7 +78,7 @@ export default function Login() {
 
       <main className="lg-main">
         <div className="lg-card">
-          <img className="lg-logo" src="/alp-logo-negativa.png" alt="ALP Soluções Inteligentes" />
+          <img className="lg-logo" src="/alp-logo-negativa.png" alt="ALP.pdv Soluções Inteligentes" />
           <h2>Entrar</h2>
           <p className="lg-card-sub">Use o login da sua conta para continuar.</p>
 
