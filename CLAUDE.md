@@ -1334,6 +1334,19 @@ de terceiros) também poderão usar, cada um com dados 100% isolados dos demais.
       `048_dils_sucos_na_cozinha.sql` (só Dil's: sucos são feitos pela cozinha). Substitui a antiga "Opção A:
       fila única". Aparelho que já tinha avisos ligados e virar o do bar precisa desligar e ligar de novo na aba Bar.
 
+- [x] **Nova marca: ALP.pdv — Soluções Inteligentes (14/12).** O sistema deixou de se chamar Thiro.pedido.
+      Cores da logo (`lib/theme.js`, `ALP`): laranja `#f47824`, azul-marinho `#0a2842`. Artes em `public/`
+      (`alp-simbolo.png`, `alp-logo-negativa.png`, `logo.png`, `logo-simbolo.png` = ícone, `alp-compartilhar.png`),
+      vindas de `Downloads/agencia-marketing/public/marca`. Restaurante **sem cor, degradê ou imagem próprios**
+      (`usaVisualAlp`) usa o visual ALP (fundo marinho, classe `.equipe.alp`); quem personalizou continua igual.
+      O azul antigo `#1d4ed8` gravado no banco conta como "não escolheu" (`corEscolhida`); salvar sem cor própria
+      grava vazio. Gestão › Identidade visual ganhou **temas prontos** (`TEMAS` em `lib/cores.js`).
+      **Endereço:** `alppdv.vercel.app` (aprovado pelo dono em 14/12). `vercel.json` encaminha (307) tudo de
+      `thiro-pedido.vercel.app` para o mesmo caminho no novo, **menos `/api/`** (o banco envia os avisos para lá)
+      e `/sw.js`. **Nunca remover o domínio antigo nem esse encaminhamento: os QR impressos dependem deles.**
+      **Não mudam:** as rotas dos QR, o domínio
+      interno dos logins da equipe (`equipe.thiropedido.app`), chaves de `localStorage` e nome das salas do rádio.
+
 ## Como trabalhar neste projeto
 
 - O usuário (Thiago) não é técnico — explique passos em português simples, sem jargão

@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { supabase } from "../../lib/supabaseClient";
-import { buildRestaurantThemeVars, buildStaffThemeVars, textoSobre, DEFAULT_COR_PRIMARIA } from "../../lib/theme";
-import { corValida, DEGRADE_2_PADRAO } from "../../lib/cores";
+import { buildRestaurantThemeVars, buildStaffThemeVars, textoSobre, corEscolhida, ALP } from "../../lib/theme";
+import { corValida, degrade2Padrao } from "../../lib/cores";
 import { carregarFontes } from "../../lib/fontes";
 import ValorAnimado from "../../components/ValorAnimado";
 import { calcularFechamento } from "../../lib/fechamento";
@@ -16,13 +16,23 @@ const ETAPA = { pendente: "Recebido", preparo: "Em preparo", pronto: "Entregue",
 
 // Cor principal nos botões e as duas cores do degradê no topo.
 function temaDoCliente(restaurante) {
-  const base = buildRestaurantThemeVars(restaurante.cor_primaria || DEFAULT_COR_PRIMARIA) || {};
+  const cor = corEscolhida(restaurante.cor_primaria);
+  // Sem cor própria: botões no azul-marinho da ALP e topo com as luzes laranja e azul.
+  const base = cor
+    ? buildRestaurantThemeVars(cor) || {}
+    : {
+        "--color-blue-900": "#061a2e",
+        "--color-blue-700": ALP.marinho,
+        "--color-blue-600": "#164a75",
+        "--color-blue-100": "#fde6d5",
+        "--cc-fundo-topo": ALP.marinho,
+      };
   const claro = buildStaffThemeVars(restaurante.cor_primaria)["--color-blue-600"];
   return {
     ...base,
-    "--cc-sobre": textoSobre(base["--color-blue-700"] || DEFAULT_COR_PRIMARIA),
+    "--cc-sobre": textoSobre(base["--color-blue-700"] || ALP.marinho),
     "--degrade-1": corValida(restaurante.cor_degrade_1) || claro,
-    "--degrade-2": corValida(restaurante.cor_degrade_2) || DEGRADE_2_PADRAO,
+    "--degrade-2": corValida(restaurante.cor_degrade_2) || degrade2Padrao(restaurante.cor_primaria),
   };
 }
 

@@ -1,4 +1,17 @@
 {
+  "redirects": [
+    {
+      "source": "/:path((?!api/|sw\\.js).*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "thiro-pedido.vercel.app"
+        }
+      ],
+      "destination": "https://alppdv.vercel.app/:path",
+      "permanent": false
+    }
+  ],
   "rewrites": [
     {
       "source": "/((?!api/).*)",

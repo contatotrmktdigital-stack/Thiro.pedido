@@ -29,7 +29,7 @@ export default async function handler(req, res) {
   if (!VAPID_PUBLIC_KEY || !VAPID_PRIVATE_KEY) {
     return res.status(500).json({ ok: false, erro: "vapid_nao_configurado" });
   }
-  webpush.setVapidDetails("https://thiro-pedido.vercel.app", VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY);
+  webpush.setVapidDetails("https://alppdv.vercel.app", VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY);
 
   const corpo = typeof req.body === "string" ? JSON.parse(req.body || "{}") : req.body || {};
   const aparelhos = Array.isArray(corpo.subscriptions) ? corpo.subscriptions : [];
@@ -39,7 +39,7 @@ export default async function handler(req, res) {
       webpush.sendNotification(
         { endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } },
         JSON.stringify({
-          titulo: String(corpo.titulo || "Thiro.pedido").slice(0, 80),
+          titulo: String(corpo.titulo || "ALP.pdv").slice(0, 80),
           corpo: String(corpo.corpo || "").slice(0, 200),
           tag: corpo.tag || undefined,
           url: corpo.url === "@area" ? URL_POR_AREA[s.area] || "/" : corpo.url || "/",

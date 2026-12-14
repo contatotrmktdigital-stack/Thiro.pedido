@@ -10,9 +10,9 @@ export default function SuperAdminLayout() {
   useEffect(carregarFontes, []);
 
   useEffect(() => {
-    document.title = "Painel · Thiro.pedido";
+    document.title = "Painel · ALP.pdv";
     return () => {
-      document.title = "Thiro.pedido";
+      document.title = "ALP.pdv";
     };
   }, []);
 
@@ -21,9 +21,9 @@ export default function SuperAdminLayout() {
       <header className="sa-top">
         <Link to="/superadmin" className="sa-brand">
           <span className="sa-brand-mark">
-            <img src="/logo-simbolo.png" alt="" />
+            <img src="/alp-simbolo.png" alt="" />
           </span>
-          <span>Thiro.pedido</span>
+          <span>ALP.pdv</span>
           <span className="sa-badge">Painel do dono</span>
         </Link>
         <div className="sa-user">

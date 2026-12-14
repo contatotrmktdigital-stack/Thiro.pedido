@@ -233,7 +233,7 @@ export default function SuperAdminDashboard() {
   const copiarAcesso = async () => {
     if (!acesso) return;
     const texto = [
-      `Acesso ao Thiro.pedido — ${acesso.nome}`,
+      `Acesso ao ALP.pdv — ${acesso.nome}`,
       `Site: ${window.location.origin}`,
       `Login: ${acesso.login}`,
       `Senha: ${acesso.senha}`,
@@ -428,7 +428,7 @@ export default function SuperAdminDashboard() {
               <input
                 value={form.name}
                 onChange={(e) => setForm({ ...form, name: e.target.value })}
-                placeholder="Ex: Thiro Burguer"
+                placeholder="Ex: Burguer da Praça"
                 required
               />
             </label>

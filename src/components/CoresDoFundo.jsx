@@ -1,10 +1,11 @@
 import { buildStaffThemeVars } from "../lib/theme";
-import { COMBINACOES, DEGRADE_2_PADRAO, corValida } from "../lib/cores";
+import { TEMAS, degrade2Padrao, corValida, usaVisualAlp } from "../lib/cores";
+import { DEFAULT_COR_PRIMARIA } from "../lib/theme";
 
 // Prévia no mesmo desenho do fundo das telas da equipe.
 // As mesmas duas cores pintam o topo da tela do cliente (QR Code).
-const desenho = (cor1, cor2) => ({
-  backgroundColor: "#080b12",
+const desenho = (cor1, cor2, fundo) => ({
+  backgroundColor: fundo,
   backgroundImage: [
     "linear-gradient(rgba(255,255,255,0.05) 1px, transparent 1px)",
     "linear-gradient(90deg, rgba(255,255,255,0.05) 1px, transparent 1px)",
@@ -14,10 +15,10 @@ const desenho = (cor1, cor2) => ({
   backgroundSize: "22px 22px, 22px 22px, 100% 100%, 100% 100%",
 });
 
-export default function CoresDoFundo({ corPrimaria, valor, onChange, disponivel }) {
+export default function CoresDoFundo({ corPrimaria, valor, onChange, onTema, disponivel }) {
   const automatica1 = buildStaffThemeVars(corPrimaria)["--color-blue-600"];
   const efetiva1 = (cor) => corValida(cor) || automatica1;
-  const efetiva2 = (cor) => corValida(cor) || DEGRADE_2_PADRAO;
+  const efetiva2 = (cor) => corValida(cor) || degrade2Padrao(corPrimaria);
 
   const seletor = (chave, rotulo, efetiva) => (
     <label style={{ display: "inline-flex", alignItems: "center", gap: 8, margin: 0 }}>
@@ -33,9 +34,9 @@ export default function CoresDoFundo({ corPrimaria, valor, onChange, disponivel 
 
   return (
     <div className="field">
-      <label>Cores do fundo (degradê)</label>
+      <label>Temas prontos e cores do fundo</label>
       <p style={{ color: "var(--color-text-muted)", fontSize: "0.85rem", marginTop: -4 }}>
-        Fundo das telas da equipe e topo da tela do cliente.
+        Um tema muda a cor principal e o fundo. Toque em Salvar para valer.
       </p>
 
       {!disponivel ? (
@@ -46,7 +47,11 @@ export default function CoresDoFundo({ corPrimaria, valor, onChange, disponivel 
             role="img"
             aria-label="Prévia do fundo"
             style={{
-              ...desenho(efetiva1(valor.cor1), efetiva2(valor.cor2)),
+              ...desenho(
+                efetiva1(valor.cor1),
+                efetiva2(valor.cor2),
+                usaVisualAlp({ cor_primaria: corPrimaria, cor_degrade_1: valor.cor1, cor_degrade_2: valor.cor2 }) ? "#051322" : "#080b12"
+              ),
               width: "100%",
               maxWidth: 420,
               height: 140,
@@ -57,15 +62,18 @@ export default function CoresDoFundo({ corPrimaria, valor, onChange, disponivel 
           />
 
           <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 12 }}>
-            {COMBINACOES.map((c) => {
-              const escolhida = valor.cor1 === c.cor1 && valor.cor2 === c.cor2;
+            {TEMAS.map((c) => {
+              const principal = c.principal || DEFAULT_COR_PRIMARIA;
+              const escolhida = corPrimaria.toLowerCase() === principal && valor.cor1 === c.cor1 && valor.cor2 === c.cor2;
+              const luz1 = corValida(c.cor1) || buildStaffThemeVars(principal)["--color-blue-600"];
+              const luz2 = corValida(c.cor2) || degrade2Padrao(principal);
               return (
                 <button
                   key={c.nome}
                   type="button"
                   className="btn-secondary"
                   aria-pressed={escolhida}
-                  onClick={() => onChange({ cor1: c.cor1, cor2: c.cor2 })}
+                  onClick={() => onTema(c)}
                   style={{
                     display: "inline-flex",
                     alignItems: "center",
@@ -78,12 +86,7 @@ export default function CoresDoFundo({ corPrimaria, valor, onChange, disponivel 
                 >
                   <span
                     aria-hidden="true"
-                    style={{
-                      width: 22,
-                      height: 14,
-                      borderRadius: 4,
-                      background: `linear-gradient(90deg, ${efetiva1(c.cor1)}, ${efetiva2(c.cor2)})`,
-                    }}
+                    style={{ width: 22, height: 14, borderRadius: 4, background: `linear-gradient(90deg, ${luz1}, ${luz2})` }}
                   />
                   {c.nome}
                 </button>

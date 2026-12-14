@@ -86,7 +86,7 @@ export function textoSobre(hex) {
 // Cores das telas da equipe (fundo escuro), na cor do restaurante, com tons que dão leitura.
 // --papel-cor é o tom fechado usado na notinha, que continua branca como papel.
 export function buildStaffThemeVars(hex) {
-  const hsl = hexToHsl(hex) || hexToHsl(DEFAULT_COR_PRIMARIA);
+  const hsl = hexToHsl(corEscolhida(hex) || DEFAULT_COR_PRIMARIA);
   const { h } = hsl;
   const s = Math.max(hsl.s, 35);
   const acento = hslToHex(h, s, 46);
@@ -101,4 +101,14 @@ export function buildStaffThemeVars(hex) {
   };
 }
 
-export const DEFAULT_COR_PRIMARIA = "#1d4ed8";
+// Cores da marca ALP (tiradas da logo).
+export const ALP = { laranja: "#f47824", marinho: "#0a2842", azul: "#1f6fb5" };
+export const DEFAULT_COR_PRIMARIA = ALP.laranja;
+
+// Cor que o restaurante escolheu de verdade. O azul antigo do sistema era gravado sozinho quando a
+// pessoa salvava a identidade visual sem mexer na cor, então ele conta como "não escolheu".
+const PADRAO_ANTIGO = "#1d4ed8";
+export function corEscolhida(hex) {
+  const cor = (hex || "").trim().toLowerCase();
+  return cor && cor !== PADRAO_ANTIGO && cor !== DEFAULT_COR_PRIMARIA ? cor : null;
+}

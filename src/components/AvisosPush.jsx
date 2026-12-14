@@ -60,7 +60,7 @@ export default function AvisosPush() {
     return (
       <p className="avisos-push-dica">
         {precisaInstalar
-          ? "No iPhone, para receber avisos: toque em Compartilhar › “Adicionar à Tela de Início” e abra o Thiro.pedido por esse ícone."
+          ? "No iPhone, para receber avisos: toque em Compartilhar › “Adicionar à Tela de Início” e abra o ALP.pdv por esse ícone."
           : "Este aparelho/navegador não suporta avisos com o site fechado."}
       </p>
     );

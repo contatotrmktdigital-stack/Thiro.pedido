@@ -1,9 +1,17 @@
-// Service worker do Thiro.pedido — serve só para receber notificações push.
+// Service worker do ALP.pdv — serve só para receber notificações push.
 // Propositalmente NÃO guarda cache nem intercepta páginas: as telas (inclusive as do QR da comanda)
 // continuam sendo carregadas direto da internet, exatamente como antes.
 
 self.addEventListener("install", () => self.skipWaiting());
-self.addEventListener("activate", (event) => event.waitUntil(self.clients.claim()));
+self.addEventListener("activate", (event) => {
+  // No endereço antigo os avisos são desligados: a equipe reativa no endereço novo (senão o mesmo
+  // aparelho receberia tudo duas vezes).
+  if (self.location.hostname === "thiro-pedido.vercel.app") {
+    event.waitUntil(self.registration.pushManager.getSubscription().then((inscricao) => inscricao?.unsubscribe()));
+    return;
+  }
+  event.waitUntil(self.clients.claim());
+});
 
 self.addEventListener("push", (event) => {
   let dados = {};
@@ -12,7 +20,7 @@ self.addEventListener("push", (event) => {
   } catch {
     dados = {};
   }
-  const titulo = dados.titulo || "Thiro.pedido";
+  const titulo = dados.titulo || "ALP.pdv";
   event.waitUntil(
     self.registration.showNotification(titulo, {
       body: dados.corpo || "",

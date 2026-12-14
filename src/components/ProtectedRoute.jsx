@@ -34,7 +34,7 @@ export default function ProtectedRoute({ allowedRoles, children }) {
         <div className="auth-card">
           <div className="error-box">
             Seu login existe, mas não há um perfil vinculado a ele. Peça para o administrador
-            verificar seu cadastro no Thiro.pedido.
+            verificar seu cadastro no ALP.pdv.
           </div>
         </div>
       </div>

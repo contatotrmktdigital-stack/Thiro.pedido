@@ -1,31 +1,31 @@
-/* Painel do dono (super admin) — mesma pegada laranja e preto da home e do login. */
+/* Painel do dono (super admin) — mesma pegada laranja e azul-marinho da home e do login. */
 :root:has(.sa) {
   font-size: clamp(16px, 0.5vw + 10px, 26px);
 }
 
 .sa {
-  --sa-bg: #08090c;
+  --sa-bg: #051322;
   --sa-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
-  --sa-bg-2: #111111;
+  --sa-bg-2: #0a1e33;
   --sa-card: rgba(23, 25, 31, 0.82);
   --sa-border: rgba(255, 255, 255, 0.11);
-  --sa-orange: #ff6a00;
-  --sa-orange-2: #ff8a2b;
+  --sa-orange: #f47824;
+  --sa-orange-2: #ff9549;
   --sa-text: #ffffff;
-  --sa-muted: #a7acb6;
+  --sa-muted: #a9b7c7;
   --sa-pad: clamp(1rem, 4vw, 5rem);
 
   /* Páginas internas (ex: identidade visual) usam as variáveis globais do app:
      aqui elas viram a versão escura/laranja. */
-  --color-bg: #08090c;
-  --color-surface: #15171d;
+  --color-bg: #051322;
+  --color-surface: #0e2640;
   --color-text: #ffffff;
-  --color-text-muted: #a8a8a8;
-  --color-border: #2c2f38;
+  --color-text-muted: #a9b7c7;
+  --color-border: #24435f;
   --color-blue-900: #ffffff;
-  --color-blue-700: #ff6a00;
-  --color-blue-600: #ff8a2b;
-  --color-blue-100: rgba(255, 106, 0, 0.16);
+  --color-blue-700: #f47824;
+  --color-blue-600: #ff9549;
+  --color-blue-100: rgba(244, 120, 36, 0.16);
   --color-red-700: #fca5a5;
   --color-red-600: #ef4444;
   --color-red-100: rgba(239, 68, 68, 0.14);
@@ -99,7 +99,7 @@
 
 .sa-badge {
   padding: 0.15rem 0.6rem;
-  border: 1px solid rgba(255, 106, 0, 0.5);
+  border: 1px solid rgba(244, 120, 36, 0.5);
   border-radius: 999px;
   color: var(--sa-orange);
   font-size: 0.72rem;
@@ -189,7 +189,7 @@
 
 .sa .sa-btn-primario {
   background: var(--sa-orange);
-  color: #0a0a0a;
+  color: #061a2e;
 }
 
 .sa .sa-btn-primario:hover:not(:disabled) {
@@ -221,7 +221,7 @@
 /* botões antigos (ConfirmButton, formulários internos) dentro do painel */
 .sa .btn-primary {
   background: var(--sa-orange);
-  color: #0a0a0a;
+  color: #061a2e;
   font-weight: 700;
 }
 
@@ -284,9 +284,9 @@
   justify-content: space-between;
   gap: 1rem;
   padding: 1.1rem 1.3rem;
-  border: 1px solid rgba(255, 106, 0, 0.5);
+  border: 1px solid rgba(244, 120, 36, 0.5);
   border-radius: 1rem;
-  background: rgba(255, 106, 0, 0.08);
+  background: rgba(244, 120, 36, 0.08);
 }
 
 .sa-acesso p {
@@ -387,7 +387,7 @@
   padding: 0.75rem 0.95rem;
   border: 1px solid var(--sa-border);
   border-radius: 0.75rem;
-  background: #0d0d0d;
+  background: #071828;
   color: var(--sa-text);
   font: inherit;
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
@@ -403,7 +403,7 @@
 .sa .field select:focus {
   outline: none;
   border-color: var(--sa-orange);
-  box-shadow: 0 0 0 3px rgba(255, 106, 0, 0.25);
+  box-shadow: 0 0 0 3px rgba(244, 120, 36, 0.25);
 }
 
 /* ---------- Lista de clientes ---------- */
@@ -433,7 +433,7 @@
 .sa-busca:focus {
   outline: none;
   border-color: var(--sa-orange);
-  box-shadow: 0 0 0 3px rgba(255, 106, 0, 0.25);
+  box-shadow: 0 0 0 3px rgba(244, 120, 36, 0.25);
 }
 
 .sa-filtros {
@@ -458,7 +458,7 @@
 
 .sa-filtro.ativo {
   border-color: var(--sa-orange);
-  background: rgba(255, 106, 0, 0.14);
+  background: rgba(244, 120, 36, 0.14);
   color: var(--sa-orange);
 }
 
@@ -488,7 +488,7 @@
 }
 
 .sa-cliente:hover {
-  border-color: rgba(255, 106, 0, 0.55);
+  border-color: rgba(244, 120, 36, 0.55);
   transform: translateY(-2px);
 }
 
@@ -510,7 +510,7 @@
   width: 3rem;
   height: 3rem;
   border-radius: 0.9rem;
-  background: rgba(255, 106, 0, 0.16) center / cover no-repeat;
+  background: rgba(244, 120, 36, 0.16) center / cover no-repeat;
   color: var(--sa-orange);
   font-size: 1.3rem;
   font-weight: 900;
@@ -601,7 +601,7 @@
   border: 1px solid var(--sa-border);
   border-radius: 1.3rem;
   background: var(--sa-card);
-  box-shadow: 0 30px 80px rgba(255, 106, 0, 0.15);
+  box-shadow: 0 30px 80px rgba(244, 120, 36, 0.15);
 }
 
 .sa-modal-topo {
@@ -738,8 +738,8 @@
   background-image:
     linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
     linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
-    radial-gradient(70rem 42rem at 0% 0%, rgba(255, 106, 0, 0.26), transparent 64%),
-    radial-gradient(56rem 38rem at 105% 100%, rgba(255, 170, 40, 0.15), transparent 66%);
+    radial-gradient(70rem 42rem at 0% 0%, rgba(244, 120, 36, 0.26), transparent 64%),
+    radial-gradient(56rem 38rem at 105% 100%, rgba(31, 111, 181, 0.15), transparent 66%);
   background-size: 44px 44px, 44px 44px, 100% 100%, 100% 100%;
 }
 
@@ -778,11 +778,11 @@
 }
 
 .sa .sa-modal {
-  background: #15171d;
+  background: #0e2640;
 }
 
 .sa .sa-btn-primario {
-  box-shadow: 0 0 20px rgba(255, 106, 0, 0.28);
+  box-shadow: 0 0 20px rgba(244, 120, 36, 0.28);
 }
 
 .sa .sa-btn,
@@ -799,5 +799,5 @@
 }
 
 .sa .sa-top {
-  background: rgba(8, 9, 12, 0.82);
+  background: rgba(5, 19, 34, 0.82);
 }

@@ -14,7 +14,7 @@ const CONTATO = { whatsapp: "", email: "" };
 const GOOGLE_PLAY_URL = "";
 
 const contatoHref = CONTATO.whatsapp
-  ? `https://wa.me/${CONTATO.whatsapp}?text=${encodeURIComponent("Olá! Quero conhecer o Thiro.pedido.")}`
+  ? `https://wa.me/${CONTATO.whatsapp}?text=${encodeURIComponent("Olá! Quero conhecer o ALP.pdv.")}`
   : CONTATO.email
     ? `mailto:${CONTATO.email}`
     : null;
@@ -213,8 +213,8 @@ export default function Landing() {
       <header className="lp-header">
         <div className="lp-header-inner">
           <a href="#topo" className="lp-brand" onClick={fecharMenu}>
-            <span className="lp-brand-mark"><img src="/logo-simbolo.png" alt="" /></span>
-            <span>Thiro.pedido</span>
+            <span className="lp-brand-mark"><img src="/alp-simbolo.png" alt="" /></span>
+            <span>ALP.pdv</span>
           </a>
 
           <nav className={`lp-nav${menuAberto ? " aberto" : ""}`}>
@@ -409,7 +409,7 @@ export default function Landing() {
         <section id="contato" className="lp-cta">
           <div className="lp-container">
           <div className="lp-cta-inner">
-            <h2>Quer o Thiro.pedido no seu restaurante?</h2>
+            <h2>Quer o ALP.pdv no seu restaurante?</h2>
             <p>Fale com a gente e deixe seu atendimento mais rápido e organizado.</p>
             <div className="lp-hero-acoes lp-cta-acoes">
               {contatoHref ? (
@@ -430,8 +430,8 @@ export default function Landing() {
       <footer className="lp-footer">
         <div className="lp-container lp-footer-inner">
           <a href="#topo" className="lp-brand">
-            <span className="lp-brand-mark"><img src="/logo-simbolo.png" alt="" /></span>
-            <span>Thiro.pedido</span>
+            <span className="lp-brand-mark"><img src="/alp-simbolo.png" alt="" /></span>
+            <span>ALP.pdv</span>
           </a>
           <p>Comandas, cozinha e caixa para restaurantes.</p>
           <GooglePlay />

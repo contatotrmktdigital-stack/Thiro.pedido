@@ -1709,3 +1709,17 @@
   font-size: 0.82rem;
   white-space: nowrap;
 }
+
+/* ---------- Visual ALP (restaurante sem cor nem imagem próprias) ---------- */
+.app-shell.equipe.alp {
+  --color-bg: #081b2e;
+  --color-surface: #0e2640;
+  --color-border: #22415f;
+  --color-text-muted: #a3b4c6;
+  --painel: rgba(14, 38, 64, 0.82);
+  background-color: #051322;
+}
+
+.equipe.alp .area-nav {
+  background: rgba(6, 22, 37, 0.97);
+}

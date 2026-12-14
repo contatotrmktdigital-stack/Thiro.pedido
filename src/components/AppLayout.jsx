@@ -3,7 +3,7 @@ import { Outlet, Link, NavLink, useLocation } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { roleLabel } from "./ProtectedRoute";
 import { buildStaffThemeVars } from "../lib/theme";
-import { corValida, DEGRADE_2_PADRAO } from "../lib/cores";
+import { corValida, degrade2Padrao, usaVisualAlp } from "../lib/cores";
 import { carregarFontes } from "../lib/fontes";
 import SinoChamados from "./SinoChamados";
 import Avisos from "./Avisos";
@@ -61,26 +61,27 @@ function LayoutInterno() {
     pathname.startsWith("/garcom") || pathname.startsWith("/gestao/pedidos") || pathname.startsWith("/caixa");
   const area = areaAtual(pathname);
   const loginUnico = profile?.role === "gestao";
+  const visualAlp = usaVisualAlp(restaurant);
   const barSeparado = useBarSeparado(restaurant);
 
   useEffect(carregarFontes, []);
 
   // Telas da equipe em fundo escuro (inclusive a sobra ao puxar a página no celular).
   useEffect(() => {
-    document.body.style.background = "#080b12";
+    document.body.style.background = visualAlp ? "#051322" : "#080b12";
     return () => {
       document.body.style.background = "";
     };
-  }, []);
+  }, [visualAlp]);
 
   useEffect(() => {
-    document.title = restaurant?.name || "Thiro.pedido";
+    document.title = restaurant?.name || "ALP.pdv";
     const iconLink = document.querySelector('link[rel="icon"]');
     if (iconLink) {
       iconLink.href = restaurant?.logo_url || "/logo-simbolo.png";
     }
     return () => {
-      document.title = "Thiro.pedido";
+      document.title = "ALP.pdv";
       if (iconLink) iconLink.href = "/logo-simbolo.png";
     };
   }, [restaurant?.name, restaurant?.logo_url]);
@@ -89,7 +90,7 @@ function LayoutInterno() {
   const shellStyle = {
     ...themeVars,
     "--degrade-1": corValida(restaurant?.cor_degrade_1) || themeVars["--color-blue-600"],
-    "--degrade-2": corValida(restaurant?.cor_degrade_2) || DEGRADE_2_PADRAO,
+    "--degrade-2": corValida(restaurant?.cor_degrade_2) || degrade2Padrao(restaurant?.cor_primaria),
   };
   if (restaurant?.background_url) {
     const veu = "rgba(8,11,18,0.93)";
@@ -107,14 +108,14 @@ function LayoutInterno() {
           style={{ background: `url(${restaurant.logo_url}) center/cover`, padding: 0 }}
         />
       ) : (
-        <div className="brand-mark">TP</div>
+        <div className="brand-mark" style={{ background: "url(/logo-simbolo.png) center/cover", padding: 0 }} />
       )}
-      <span className="brand-nome">{restaurant ? restaurant.name : "Thiro.pedido"}</span>
+      <span className="brand-nome">{restaurant ? restaurant.name : "ALP.pdv"}</span>
     </>
   );
 
   return (
-    <div className="app-shell equipe" style={shellStyle}>
+    <div className={`app-shell equipe${visualAlp ? " alp" : ""}`} style={shellStyle}>
       <header className="topbar">
         {loginUnico ? (
           <Link to="/gestao" className="brand" style={{ textDecoration: "none", color: "inherit" }}>

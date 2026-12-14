@@ -62,7 +62,7 @@ export default function Notinha({ restaurantName, comanda, itens, pagamentos }) 
         >
           <Icone nome="confere" tamanho={24} />
         </div>
-        <p style={{ margin: 0, fontWeight: 700, fontSize: "1.1rem" }}>{restaurantName || "Thiro.pedido"}</p>
+        <p style={{ margin: 0, fontWeight: 700, fontSize: "1.1rem" }}>{restaurantName || "ALP.pdv"}</p>
         <p style={{ margin: "4px 0 0", fontSize: "0.85rem", opacity: 0.85 }}>{atendimento}</p>
       </div>
 

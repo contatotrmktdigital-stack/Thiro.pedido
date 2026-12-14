@@ -6,14 +6,14 @@
 }
 
 .lp {
-  --lp-bg: #08090c;
+  --lp-bg: #051322;
   --lp-bg-2: rgba(17, 19, 24, 0.72);
   --lp-card: linear-gradient(160deg, rgba(255, 255, 255, 0.065), rgba(255, 255, 255, 0.02));
   --lp-border: rgba(255, 255, 255, 0.11);
-  --lp-orange: #ff6a00;
-  --lp-orange-2: #ff8a2b;
+  --lp-orange: #f47824;
+  --lp-orange-2: #ff9549;
   --lp-text: #ffffff;
-  --lp-muted: #a7acb6;
+  --lp-muted: #a9b7c7;
   --lp-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
   --lp-pad: clamp(1rem, 5vw, 7rem);
 
@@ -56,7 +56,7 @@
   position: sticky;
   top: 0;
   z-index: 50;
-  background: rgba(8, 9, 12, 0.78);
+  background: rgba(5, 19, 34, 0.78);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--lp-border);
@@ -155,8 +155,8 @@
 
 .lp .lp-btn-primary {
   background: var(--lp-orange);
-  color: #0a0a0a;
-  box-shadow: 0 0 26px rgba(255, 106, 0, 0.35);
+  color: #061a2e;
+  box-shadow: 0 0 26px rgba(244, 120, 36, 0.35);
 }
 
 .lp .lp-btn-primary:hover {
@@ -248,9 +248,9 @@
   width: min(100%, clamp(22rem, 27vw, 40rem));
   border: 1px solid rgba(255, 255, 255, 0.16);
   border-radius: 1.8rem;
-  background: #0f1116;
+  background: #0a1e33;
   padding: 0.75rem;
-  box-shadow: 0 30px 90px rgba(255, 106, 0, 0.24), 0 0 0 6px rgba(255, 255, 255, 0.04);
+  box-shadow: 0 30px 90px rgba(244, 120, 36, 0.24), 0 0 0 6px rgba(255, 255, 255, 0.04);
 }
 
 .lp-phone-top {
@@ -260,7 +260,7 @@
   padding: 0.9rem 1rem;
   border-radius: 1.2rem 1.2rem 0.4rem 0.4rem;
   border-bottom: 1px solid var(--lp-border);
-  background: linear-gradient(120deg, rgba(255, 106, 0, 0.34), rgba(255, 106, 0, 0.04));
+  background: linear-gradient(120deg, rgba(244, 120, 36, 0.34), rgba(244, 120, 36, 0.04));
   font-weight: 700;
   font-size: 0.95rem;
 }
@@ -331,7 +331,7 @@
 .lp-phone-sep {
   height: 1px;
   margin: 0.4rem 0;
-  border-top: 1px dashed #3a3a3a;
+  border-top: 1px dashed #2a4a68;
 }
 
 .lp-phone-total {
@@ -354,7 +354,7 @@
   padding: 0.8rem;
   border-radius: 0.8rem;
   background: var(--lp-orange);
-  color: #0a0a0a;
+  color: #061a2e;
   text-align: center;
   font-weight: 800;
 }
@@ -369,7 +369,7 @@
   padding: 0.65rem 0.9rem;
   border: 1px solid var(--lp-border);
   border-radius: 0.8rem;
-  background: #181b22;
+  background: #112c49;
   color: var(--lp-orange);
   box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
   animation: lp-flutuar 4s ease-in-out infinite;
@@ -493,8 +493,8 @@
 }
 
 .lp-card:hover {
-  border-color: rgba(255, 106, 0, 0.55);
-  box-shadow: 0 12px 40px rgba(255, 106, 0, 0.14);
+  border-color: rgba(244, 120, 36, 0.55);
+  box-shadow: 0 12px 40px rgba(244, 120, 36, 0.14);
 }
 
 /* ---------- Funcionalidades agrupadas ---------- */
@@ -699,10 +699,10 @@
   align-items: center;
   gap: 0.8rem;
   padding: clamp(2.2rem, 5vw, 4.5rem) 1.25rem;
-  border: 1px solid rgba(255, 106, 0, 0.4);
+  border: 1px solid rgba(244, 120, 36, 0.4);
   border-radius: 1.2rem;
   background:
-    radial-gradient(ellipse 70% 90% at 50% 0%, rgba(255, 106, 0, 0.3), transparent 70%),
+    radial-gradient(ellipse 70% 90% at 50% 0%, rgba(244, 120, 36, 0.3), transparent 70%),
     rgba(17, 19, 24, 0.8);
 }
 
@@ -757,8 +757,8 @@
   background-image:
     linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
     linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
-    radial-gradient(70rem 46rem at 100% 0%, rgba(255, 106, 0, 0.28), transparent 64%),
-    radial-gradient(58rem 40rem at 0% 100%, rgba(255, 170, 40, 0.15), transparent 66%);
+    radial-gradient(70rem 46rem at 100% 0%, rgba(244, 120, 36, 0.28), transparent 64%),
+    radial-gradient(58rem 40rem at 0% 100%, rgba(31, 111, 181, 0.15), transparent 66%);
   background-size: 44px 44px, 44px 44px, 100% 100%, 100% 100%;
 }
 
@@ -813,7 +813,7 @@
     align-items: stretch;
     gap: 0;
     padding: 0.5rem var(--lp-pad) 1rem;
-    background: #08090c;
+    background: #051322;
     border-bottom: 1px solid var(--lp-border);
   }
 

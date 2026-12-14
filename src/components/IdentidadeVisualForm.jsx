@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { supabase } from "../lib/supabaseClient";
-import { DEFAULT_COR_PRIMARIA } from "../lib/theme";
+import { DEFAULT_COR_PRIMARIA, corEscolhida } from "../lib/theme";
 import CoresDoFundo from "./CoresDoFundo";
 import ConfirmButton from "./ConfirmButton";
 
@@ -27,7 +27,7 @@ export default function IdentidadeVisualForm({ restaurant, onSaved }) {
   const [logoPreview, setLogoPreview] = useState(restaurant.logo_url || "");
   const [bgFile, setBgFile] = useState(null);
   const [bgPreview, setBgPreview] = useState(restaurant.background_url || "");
-  const [corPrimaria, setCorPrimaria] = useState(restaurant.cor_primaria || DEFAULT_COR_PRIMARIA);
+  const [corPrimaria, setCorPrimaria] = useState(corEscolhida(restaurant.cor_primaria) || DEFAULT_COR_PRIMARIA);
   const [degrade, setDegrade] = useState({ cor1: restaurant.cor_degrade_1 || "", cor2: restaurant.cor_degrade_2 || "" });
   // As colunas só vêm do banco depois do SQL 045; sem ele, o resto do formulário continua salvando.
   const temDegrade = "cor_degrade_1" in restaurant;
@@ -64,7 +64,8 @@ export default function IdentidadeVisualForm({ restaurant, onSaved }) {
     setSaving(true);
 
     try {
-      const updates = { cor_primaria: corPrimaria };
+      // sem cor própria fica vazio no banco: o restaurante acompanha o visual padrão do sistema
+      const updates = { cor_primaria: corEscolhida(corPrimaria) };
       if (temDegrade) {
         updates.cor_degrade_1 = degrade.cor1 || null;
         updates.cor_degrade_2 = degrade.cor2 || null;
@@ -174,7 +175,16 @@ export default function IdentidadeVisualForm({ restaurant, onSaved }) {
         </div>
       </div>
 
-      <CoresDoFundo corPrimaria={corPrimaria} valor={degrade} onChange={setDegrade} disponivel={temDegrade} />
+      <CoresDoFundo
+        corPrimaria={corPrimaria}
+        valor={degrade}
+        onChange={setDegrade}
+        onTema={(tema) => {
+          setCorPrimaria(tema.principal || DEFAULT_COR_PRIMARIA);
+          setDegrade({ cor1: tema.cor1, cor2: tema.cor2 });
+        }}
+        disponivel={temDegrade}
+      />
 
       <div className="field">
         <label>Imagem de fundo</label>

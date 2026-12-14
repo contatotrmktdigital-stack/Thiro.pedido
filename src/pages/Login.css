@@ -4,12 +4,12 @@
 }
 
 .lg {
-  --lg-bg: #08090c;
+  --lg-bg: #051322;
   --lg-border: rgba(255, 255, 255, 0.11);
-  --lg-orange: #ff6a00;
-  --lg-orange-2: #ff8a2b;
+  --lg-orange: #f47824;
+  --lg-orange-2: #ff9549;
   --lg-text: #ffffff;
-  --lg-muted: #a7acb6;
+  --lg-muted: #a9b7c7;
   --lg-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
   --lg-pad: clamp(1.25rem, 5vw, 6rem);
 
@@ -17,13 +17,13 @@
   width: 100%;
   display: grid;
   grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
-  /* grade fina com duas luzes laranja, a mesma linguagem das telas do sistema */
+  /* grade fina com uma luz laranja e outra azul, a mesma linguagem das telas do sistema */
   background-color: var(--lg-bg);
   background-image:
     linear-gradient(rgba(255, 255, 255, 0.032) 1px, transparent 1px),
     linear-gradient(90deg, rgba(255, 255, 255, 0.032) 1px, transparent 1px),
-    radial-gradient(60rem 40rem at 0% 0%, rgba(255, 106, 0, 0.3), transparent 65%),
-    radial-gradient(50rem 36rem at 100% 100%, rgba(255, 170, 40, 0.18), transparent 68%);
+    radial-gradient(60rem 40rem at 0% 0%, rgba(244, 120, 36, 0.3), transparent 65%),
+    radial-gradient(50rem 36rem at 100% 100%, rgba(31, 111, 181, 0.18), transparent 68%);
   background-size: 44px 44px, 44px 44px, 100% 100%, 100% 100%;
   color: var(--lg-text);
   color-scheme: dark;
@@ -85,10 +85,9 @@
 
 .lg-logo {
   display: block;
-  width: clamp(6rem, 8vw, 8rem);
+  width: clamp(14rem, 20vw, 19rem);
   height: auto;
-  margin: 0 auto 1.4rem;
-  border-radius: 1rem;
+  margin: 0 auto 1.6rem;
 }
 
 .lg-eyebrow {
@@ -234,7 +233,7 @@
 .lg-campo input:focus {
   outline: none;
   border-color: var(--lg-orange);
-  box-shadow: 0 0 0 3px rgba(255, 106, 0, 0.25);
+  box-shadow: 0 0 0 3px rgba(244, 120, 36, 0.25);
 }
 
 .lg-botao {
@@ -244,12 +243,12 @@
   border: none;
   border-radius: 0.65rem;
   background: var(--lg-orange);
-  color: #0a0a0a;
+  color: #061a2e;
   font-size: 1.05rem;
   font-weight: 700;
   font-family: inherit;
   cursor: pointer;
-  box-shadow: 0 0 26px rgba(255, 106, 0, 0.35);
+  box-shadow: 0 0 26px rgba(244, 120, 36, 0.35);
   transition: filter 0.15s ease, transform 0.08s ease;
 }
 
